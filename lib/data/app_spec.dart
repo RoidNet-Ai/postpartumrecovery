@@ -12,6 +12,9 @@ const AppSpec spec = AppSpec(
   seedColor: Color(0xFF7A5C9E),
   introEn: 'A week-by-week recovery plan for after a vaginal birth or a caesarean, with the pelvic floor work, the wound care, the mood check and the red flags that mean call today.',
   introAr: 'خطة تعافٍ أسبوعاً بأسبوع بعد الولادة الطبيعية أو القيصرية، مع تمارين قاع الحوض والعناية بالجرح ومراجعة المزاج والعلامات التي تعني اتصلي اليوم.',
+  hasSignature: true,
+  signatureTitleEn: 'Recovery rail and mood strip',
+  signatureTitleAr: 'مسار التعافي وشريط المزاج',
   reportTitleEn: 'Recovery record',
   reportTitleAr: 'سجل التعافي',
   sections: [

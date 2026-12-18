@@ -28,12 +28,14 @@ class AppState extends ChangeNotifier {
   static const _entriesKey = 'entries';
   static const _stepsKey = 'steps';
   static const _onboardedKey = 'onboarded';
+  static const _flagsKey = 'flags';
 
   SharedPreferences? _prefs;
   String _locale = 'en';
   List<LogEntry> _entries = [];
   Set<String> _doneSteps = {};
   bool _onboarded = false;
+  Map<String, String> _flags = {};
 
   String get localeCode => _locale;
   Locale get locale => Locale(_locale);
@@ -56,6 +58,18 @@ class AppState extends ChangeNotifier {
     final rawSteps = _prefs?.getStringList(_stepsKey);
     _doneSteps = rawSteps == null ? <String>{} : rawSteps.toSet();
     _onboarded = _prefs?.getBool(_onboardedKey) ?? false;
+    final rawFlags = _prefs?.getString(_flagsKey);
+    if (rawFlags != null && rawFlags.isNotEmpty) {
+      _flags = Map<String, String>.from(jsonDecode(rawFlags) as Map);
+    }
+  }
+
+  String? flag(String key) => _flags[key];
+
+  Future<void> setFlag(String key, String value) async {
+    _flags[key] = value;
+    await _prefs?.setString(_flagsKey, jsonEncode(_flags));
+    notifyListeners();
   }
 
   Future<void> setLocale(String code) async {
@@ -100,6 +114,8 @@ class AppState extends ChangeNotifier {
     _doneSteps = {};
     await _prefs?.remove(_entriesKey);
     await _prefs?.remove(_stepsKey);
+    _flags = {};
+    await _prefs?.remove(_flagsKey);
     notifyListeners();
   }
 
