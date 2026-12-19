@@ -5,8 +5,9 @@ Copy is final for both stores. Nothing here is uploaded: the repo only holds the
 ## English
 
 - App name (24 chars): Postpartum Recovery Plan
-- Subtitle / short description (89 chars): Twelve weeks of recovery after birth or caesarean, with pelvic floor, mood and red flags.
-- Keywords: postpartum recovery, c section recovery, postnatal recovery, pelvic floor after birth, postpartum exercise
+- App Store subtitle (24 chars): Twelve weeks of recovery
+- Play short description (77 chars): Twelve weeks after birth or caesarean, with pelvic floor, mood and red flags.
+- Keywords: postpartum recovery, after birth, caesarean recovery, pelvic floor, new mother
 
 Full description:
 
@@ -20,14 +21,15 @@ The mood section is direct. Baby blues peak on day three and fade by day ten; af
 
 Log bleeding, pain, mood, sleep and pelvic floor sets. The summary is one page for the six-week check.
 
-Works offline. No account and no cloud: your entries stay on the phone. The free version shows one non-personalised banner ad, and Pro removes it. English and Arabic with full right-to-left layout.
+Works offline. No account and no cloud: your entries stay on the phone. The app carries one non-personalised banner ad, and the lifetime purchase removes it. English and Arabic with full right-to-left layout.
 
 This is a recovery plan and a record, not a medical device, and it does not replace your midwife or doctor.
 
 ## Arabic
 
 - App name (23 chars): خطة التعافي بعد الولادة
-- Subtitle / short description (84 chars): اثنا عشر أسبوعاً من التعافي بعد الولادة أو القيصرية مع قاع الحوض والمزاج والتحذيرات.
+- App Store subtitle (27 chars): اثنا عشر أسبوعاً من التعافي
+- Play short description (73 chars): اثنا عشر أسبوعاً بعد الولادة أو القيصرية مع قاع الحوض والمزاج والتحذيرات.
 - Keywords: التعافي بعد الولادة, القيصرية, النفاس, قاع الحوض, تمارين بعد الولادة
 
 Full description:
@@ -42,7 +44,7 @@ Full description:
 
 سجلي النزيف والألم والمزاج والنوم ومجموعات قاع الحوض. والملخص صفحة واحدة لفحص الستة أسابيع.
 
-يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. النسخة المجانية تعرض إعلاناً واحداً غير مخصص، وبرو تزيله. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
+يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. يحمل التطبيق إعلاناً واحداً غير مخصص، والشراء لمرة واحدة يزيله. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
 هذه خطة تعافٍ وسجل وليست جهازاً طبياً ولا تستبدل القابلة أو الطبيب.
 
