@@ -59,4 +59,8 @@ Full description:
 
 ## Store declarations
 
-Health declaration: recovery information and a personal record, no diagnosis. Data safety: all data on device. Ads: one non-personalised banner, no tracking and no ATT prompt; one lifetime in-app purchase (Pro) removes it and adds the appointment sheet. Privacy policy required before upload.
+Health declaration: recovery information and a personal record, no diagnosis. Data safety: all data stays on device; nothing collected, nothing shared.
+Contains ads: yes, one banner, non-personalised (no profile, no tracking).
+In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
+Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
+Privacy policy required before upload.
