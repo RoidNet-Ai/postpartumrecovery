@@ -688,7 +688,7 @@ const AppSpec spec = AppSpec(
   weeks: [
     Week(
       titleEn: 'Week 1: rest and watch',
-      titleAr: 'الأسبوع 1: راحة ومراقبة',
+      titleAr: 'الأسبوع الأول: راحة ومراقبة',
       steps: [
         PlanStep('Lie down whenever the baby sleeps', 'استلقي كلما نام الطفل'),
         PlanStep('Five gentle pelvic floor squeezes, three times a day', 'خمس انقباضات لطيفة لقاع الحوض ثلاث مرات يومياً'),
@@ -697,7 +697,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 2: feeding rhythm',
-      titleAr: 'الأسبوع 2: إيقاع الرضاعة',
+      titleAr: 'الأسبوع الثاني: إيقاع الرضاعة',
       steps: [
         PlanStep('Count wet nappies, not minutes', 'عُدّي الحفاضات المبللة لا الدقائق'),
         PlanStep('Ask one person for a specific favour', 'اطلبي من شخص واحد خدمة محددة'),
@@ -706,7 +706,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 3: first steps outside',
-      titleAr: 'الأسبوع 3: أول خطوات في الخارج',
+      titleAr: 'الأسبوع الثالث: أول خطوات في الخارج',
       steps: [
         PlanStep('Ten-minute walk, twice', 'مشي عشر دقائق مرتين'),
         PlanStep('Pelvic floor holds to five seconds', 'إمساك قاع الحوض إلى خمس ثوان'),
@@ -715,7 +715,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 4: build the base',
-      titleAr: 'الأسبوع 4: ابنِ الأساس',
+      titleAr: 'الأسبوع الرابع: ابنِ الأساس',
       steps: [
         PlanStep('Walk fifteen minutes daily', 'امشي خمس عشرة دقيقة يومياً'),
         PlanStep('Check the abdominal gap', 'افحصي فرجة عضلات البطن'),
@@ -724,7 +724,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 5: prepare the review',
-      titleAr: 'الأسبوع 5: جهزي المراجعة',
+      titleAr: 'الأسبوع الخامس: جهزي المراجعة',
       steps: [
         PlanStep('Write three questions for the doctor', 'اكتبي ثلاثة أسئلة للطبيب'),
         PlanStep('Pelvic floor holds to eight seconds', 'إمساك قاع الحوض إلى ثماني ثوان'),
@@ -733,7 +733,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 6: the check',
-      titleAr: 'الأسبوع 6: الفحص',
+      titleAr: 'الأسبوع السادس: الفحص',
       steps: [
         PlanStep('Attend the six-week review', 'احضري فحص الستة أسابيع'),
         PlanStep('Ask about a physiotherapy referral', 'اسألي عن إحالة لعلاج طبيعي'),
@@ -742,7 +742,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 7: add strength',
-      titleAr: 'الأسبوع 7: أضيفي قوة',
+      titleAr: 'الأسبوع السابع: أضيفي قوة',
       steps: [
         PlanStep('Two short strength sessions, no crunching', 'جلستان قصيرتان للقوة بلا تمارين بطن'),
         PlanStep('Walk twenty minutes', 'امشي عشرين دقيقة'),
@@ -751,7 +751,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 8: test the pelvic floor',
-      titleAr: 'الأسبوع 8: اختبر قاع الحوض',
+      titleAr: 'الأسبوع الثامن: اختبر قاع الحوض',
       steps: [
         PlanStep('Notice leaking when you cough or jump', 'لاحظي التسريب عند السعال أو القفز'),
         PlanStep('If leaking, stop running and get assessed', 'إن حدث تسريب فأوقفي الجري واطلبي تقييماً'),
@@ -760,7 +760,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 9: routine, not rush',
-      titleAr: 'الأسبوع 9: روتين لا عجلة',
+      titleAr: 'الأسبوع التاسع: روتين لا عجلة',
       steps: [
         PlanStep('One thing for yourself this week', 'شيء واحد لنفسك هذا الأسبوع'),
         PlanStep('Plan the nights with your partner', 'خططي الليالي مع شريكك'),
@@ -769,7 +769,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 10: return to movement',
-      titleAr: 'الأسبوع 10: عودة للحركة',
+      titleAr: 'الأسبوع العاشر: عودة للحركة',
       steps: [
         PlanStep('Try a gentle run-walk if dry and steady', 'جربي جرياً ومشياً لطيفاً إن لم يكن نزيف وثبت القاع'),
         PlanStep('Stretch hips and upper back daily', 'مددي الوركين وأعلى الظهر يومياً'),
@@ -778,7 +778,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 11: the new normal',
-      titleAr: 'الأسبوع 11: الطبيعي الجديد',
+      titleAr: 'الأسبوع الحادي عشر: الطبيعي الجديد',
       steps: [
         PlanStep('Two strength sessions a week', 'جلستان قوة في الأسبوع'),
         PlanStep('Review the whole log for patterns', 'راجعي السجل كله بحثاً عن نمط'),
@@ -787,7 +787,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 12: close the programme',
-      titleAr: 'الأسبوع 12: أنهِ البرنامج',
+      titleAr: 'الأسبوع الثاني عشر: أنهِ البرنامج',
       steps: [
         PlanStep('Read the twelve-week summary', 'اقرئي ملخص الاثني عشر أسبوعاً'),
         PlanStep('Set a pelvic floor habit you keep', 'حددي عادة لقاع الحوض تستمرين عليها'),
