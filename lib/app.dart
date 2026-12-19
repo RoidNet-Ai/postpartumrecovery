@@ -23,10 +23,13 @@ class AppRoot extends StatelessWidget {
           theme: buildTheme(spec),
           locale: locale,
           supportedLocales: const [Locale('en'), Locale('ar')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
+          // The plural: the list carries the widgets and cupertino delegates
+          // as well as the material one. With the material delegate and the
+          // English-only DefaultWidgetsLocalizations the framework raises
+          // "this application's locale, ar, is not supported by all of its
+          // localization delegates" on every Arabic boot - and it still
+          // renders, so only a boot test that reads the exception list sees it.
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) {
             return Directionality(
               textDirection:

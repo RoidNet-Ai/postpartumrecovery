@@ -36,6 +36,10 @@ class Pill extends StatelessWidget {
       ),
       child: Text(
         text,
+        // A pill holding a count with its unit ("27 من 36 خطوة") is longer than
+        // the row it sits in on an Arabic phone; unbounded it pushed the row
+        // 191 px past the edge. It wraps inside its own width instead.
+        softWrap: true,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,

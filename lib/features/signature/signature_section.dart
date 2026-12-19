@@ -38,19 +38,29 @@ class SignatureSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
+        // Three labels that each have to be readable: at 390 dp in Arabic the
+        // middle one alone is longer than the space left over, and the row ran
+        // 191 px past the edge. They share the width and wrap inside it.
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(lang == 'ar' ? 'الأسبوع الأول' : 'Week 1',
-                style: Theme.of(context).textTheme.bodySmall),
-            Text(
-              lang == 'ar'
-                  ? 'أنت في الأسبوع ${arOrdinal(week == 0 ? 1 : week)}'
-                  : 'You are in week ${lat(week == 0 ? 1 : week)}',
-              style: Theme.of(context).textTheme.bodySmall,
+            Expanded(
+              child: Text(lang == 'ar' ? 'الأسبوع الأول' : 'Week 1',
+                  style: Theme.of(context).textTheme.bodySmall),
             ),
-            Text(lang == 'ar' ? '12 أسبوعاً' : '12 weeks',
-                style: Theme.of(context).textTheme.bodySmall),
+            Expanded(
+              child: Text(
+                lang == 'ar'
+                    ? 'أنت في الأسبوع ${arOrdinal(week == 0 ? 1 : week)}'
+                    : 'You are in week ${lat(week == 0 ? 1 : week)}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            Expanded(
+              child: Text(lang == 'ar' ? '12 أسبوعاً' : '12 weeks',
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
           ],
         ),
         const SizedBox(height: 14),
