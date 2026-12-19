@@ -14,6 +14,7 @@ const AppSpec spec = AppSpec(
   introAr: 'خطة تعافٍ أسبوعاً بأسبوع بعد الولادة الطبيعية أو القيصرية، مع تمارين قاع الحوض والعناية بالجرح ومراجعة المزاج والعلامات التي تعني اتصلي اليوم.',
   hasSignature: true,
   hasSound: false,
+  hasMedicines: false,
   signatureTitleEn: 'Recovery rail and mood strip',
   signatureTitleAr: 'مسار التعافي وشريط المزاج',
   reportTitleEn: 'Recovery record',
