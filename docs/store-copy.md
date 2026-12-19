@@ -20,7 +20,7 @@ The mood section is direct. Baby blues peak on day three and fade by day ten; af
 
 Log bleeding, pain, mood, sleep and pelvic floor sets. The summary is one page for the six-week check.
 
-Works offline. No account, no cloud, no analytics, no ads. English and Arabic with full right-to-left layout.
+Works offline. No account and no cloud: your entries stay on the phone. The free version shows one non-personalised banner ad, and Pro removes it. English and Arabic with full right-to-left layout.
 
 This is a recovery plan and a record, not a medical device, and it does not replace your midwife or doctor.
 
@@ -42,7 +42,7 @@ Full description:
 
 سجلي النزيف والألم والمزاج والنوم ومجموعات قاع الحوض. والملخص صفحة واحدة لفحص الستة أسابيع.
 
-يعمل دون إنترنت. لا حساب ولا سحابة ولا تحليلات ولا إعلانات. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
+يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. النسخة المجانية تعرض إعلاناً واحداً غير مخصص، وبرو تزيله. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
 هذه خطة تعافٍ وسجل وليست جهازاً طبياً ولا تستبدل القابلة أو الطبيب.
 
@@ -59,4 +59,4 @@ Full description:
 
 ## Store declarations
 
-Health declaration: recovery information and a personal record, no diagnosis. Data safety: all data on device. Ads: none. Privacy policy required before upload.
+Health declaration: recovery information and a personal record, no diagnosis. Data safety: all data on device. Ads: one non-personalised banner, no tracking and no ATT prompt; one lifetime in-app purchase (Pro) removes it and adds the appointment sheet. Privacy policy required before upload.
