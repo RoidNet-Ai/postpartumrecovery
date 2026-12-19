@@ -58,7 +58,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Perineal stitches: air, water, fibre',
           titleAr: 'غرز العجان: هواء وماء وألياف',
           bodyEn: 'Rinse with warm water after the toilet, pat dry, change pads often, and take the stool softener if it was prescribed. Constipation is worse than the stitches.',
-          bodyAr: 'اغسلي بماء دافئ بعد الحمام وجففي بالتربيت وغيري الفوط كثيراً وخدي مهدئ البراز إن وُصف. الإمساك أسوأ من الغرز.',
+          bodyAr: 'اغسلي بماء دافئ بعد الحمام وجففي بالتربيت وغيري الفوط كثيراً وخدي مليّن للبراز إن وُصف. الإمساك أسوأ من الغرز.',
           source: Source('NHS: stitches after birth', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/your-body/'),
         ),
         Item(
