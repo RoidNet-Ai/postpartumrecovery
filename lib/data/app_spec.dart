@@ -8,7 +8,7 @@ const AppSpec spec = AppSpec(
   nameEn: 'Postpartum Recovery Plan',
   nameAr: 'خطة التعافي بعد الولادة',
   taglineEn: 'Twelve weeks, one step at a time, at your own pace',
-  taglineAr: 'اثنا عشر أسبوعاً، خطوة كل مرة، وبوتيرتك',
+  taglineAr: 'اثنا عشر أسبوعاً، خطوة واحدة في كل مرة، وبالسرعة التي تناسبك.',
   seedColor: Color(0xFF7A5C9E),
   introEn: 'A week-by-week recovery plan for after a vaginal birth or a caesarean, with the pelvic floor work, the wound care, the mood check and the red flags that mean call today.',
   introAr: 'خطة تعافٍ أسبوعاً بأسبوع بعد الولادة الطبيعية أو القيصرية، مع تمارين قاع الحوض والعناية بالجرح ومراجعة المزاج والعلامات التي تعني اتصلي اليوم.',
@@ -99,7 +99,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Build to ten seconds by week six',
-          titleAr: 'صلي إلى عشر ثوان بحلول الأسبوع السادس',
+          titleAr: 'اثبتي عشر ثوانٍ بحلول الأسبوع السادس',
           bodyEn: 'Longer holds and quick pulses together. If you feel heaviness or dragging, reduce and get assessed rather than pushing through.',
           bodyAr: 'إمساك أطول ونبضات سريعة معاً. إن شعرت بثقل أو سحب فقللي واطلبي تقييماً بدل الاستمرار بالقوة.',
           source: Source('NICE NG123', 'https://www.nice.org.uk/guidance/ng123'),
@@ -194,14 +194,14 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'Nipple pain beyond the first minute is a latch problem',
-          titleAr: 'ألم الحلمة بعد الدقيقة الأولى مشكلة إمساك',
+          titleAr: 'ألم الحلمة بعد الدقيقة الأولى مشكلة التقام',
           bodyEn: 'It is not something to endure. A midwife or lactation consultant can fix in one visit what weeks of cream will not.',
           bodyAr: 'ليس شيئاً يُتحمل. القابلة أو مستشارة الرضاعة تصلح في زيارة ما لا تصلحه أسابيع من الكريم.',
           source: Source('NHS: breastfeeding help', 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/'),
         ),
         Item(
           titleEn: 'Count wet nappies, not minutes',
-          titleAr: 'عُدّي الحفاضات المبللة لا الدقائق',
+          titleAr: 'احسبي الحفاضات المبللة لا الدقائق',
           bodyEn: 'Six wet nappies a day after the first week and steady weight gain are the evidence. The clock is not.',
           bodyAr: 'ست حفاضات مبللة يومياً بعد الأسبوع الأول وزيادة وزن ثابتة هي الدليل. الساعة ليست دليلاً.',
           source: Source('NHS: is your baby getting enough milk', 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/'),
@@ -530,9 +530,9 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Pain is a latch problem, not a you problem',
-          titleAr: 'الألم مشكلة إمساك بالثدي لا مشكلتك',
+          titleAr: 'الألم مشكلة التقام بالثدي لا مشكلتك',
           bodyEn: 'Feeding should not hurt after the first few seconds. Cracked nipples, clicking and a baby who feeds for an hour and stays hungry are all reasons to get the latch checked the same week.',
-          bodyAr: 'الرضاعة لا يجب أن تؤلم بعد الثواني الأولى. التشقق والطقطقة وطفل يرضع ساعة ويبقى جائعاً أسباب لفحص الإمساك في الأسبوع نفسه.',
+          bodyAr: 'الرضاعة لا يجب أن تؤلم بعد الثواني الأولى. التشقق والطقطقة وطفل يرضع ساعة ويبقى جائعاً أسباب لفحص الالتقام في الأسبوع نفسه.',
           source: Source('NHS: breastfeeding help', 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/'),
         ),
         Item(
@@ -662,7 +662,7 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'The scar can be numb for a year',
-          titleAr: 'قد تبقى الندبة مخدرة سنة',
+          titleAr: 'قد تبقى الندبة بلا إحساس لسنة',
           bodyEn: 'Numbness, itching and pulling at a caesarean scar settle slowly. What needs attention is pain that gets worse, a hard lump that grows, or anything that discharges.',
           bodyAr: 'التنميل والحكة والشد في ندبة القيصرية يزول ببطء. ما يحتاج انتباهاً هو ألم يزداد أو كتلة صلبة تكبر أو إفرازات.',
           source: Source('NHS: caesarean section recovery', 'https://www.nhs.uk/conditions/caesarean-section/recovery/'),
@@ -712,7 +712,7 @@ const AppSpec spec = AppSpec(
       titleEn: 'Week 2: feeding rhythm',
       titleAr: 'الأسبوع الثاني: إيقاع الرضاعة',
       steps: [
-        PlanStep('Count wet nappies, not minutes', 'عُدّي الحفاضات المبللة لا الدقائق'),
+        PlanStep('Count wet nappies, not minutes', 'احسبي الحفاضات المبللة لا الدقائق'),
         PlanStep('Ask one person for a specific favour', 'اطلبي من شخص واحد خدمة محددة'),
         PlanStep('Keep the wound clean and dry', 'أبقي الجرح نظيفاً وجافاً'),
       ],
