@@ -19,6 +19,7 @@ const AppSpec spec = AppSpec(
   proHeadlineAr: 'بلا إعلانات، وصفحة واحدة لفحص ما بعد الولادة.',
   sheetIntroEn: 'What you noted each day, and the questions worth raising at the check.',
   sheetIntroAr: 'ما دونته كل يوم، والأسئلة الجديرة بالطرح في الفحص.',
+  feminine: true,
   proBenefitsEn: [
     'Your daily check-ins on one sheet',
     'The full record since the first week',
@@ -574,7 +575,7 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'Work out the money before the feelings',
-          titleAr: 'احسب المال قبل المشاعر',
+          titleAr: 'احسبي المال قبل المشاعر',
           bodyEn: 'Childcare, travel, tax and the hours you would actually work, on paper. The number usually decides more than the preference, and knowing it removes a month of circular worry.',
           bodyAr: 'الحضانة والمواصلات والضريبة والساعات التي ستعملينها فعلاً، على ورق. الرقم يحدد أكثر من التفضيل عادة، ومعرفته تزيل شهراً من القلق الدائري.',
           source: Source('GOV.UK: childcare and benefits', 'https://www.gov.uk/'),
@@ -620,7 +621,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Ask for a specific thing, not for help',
           titleAr: 'اطلبي شيئاً محدداً لا مساعدة',
           bodyEn: 'Help is a word that lets everyone feel useful and nobody act. Bottle the 2am feed, take the toddler to the park at four, cook Tuesday: a specific task gets done.',
-          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطِ رضعة الثانية صباحاً أو خذ الطفل إلى الحديقة في الرابعة أو اطبخ الثلاثاء: مهمة محددة تُنجز.',
+          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطِ رضعة الثانية صباحاً أو خذي الطفل إلى الحديقة في الرابعة أو اطبخ الثلاثاء: مهمة محددة تُنجز.',
           source: Source('NHS: support after birth', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/'),
         ),
         Item(
@@ -713,7 +714,7 @@ const AppSpec spec = AppSpec(
       titleAr: 'الأسبوع الثاني: إيقاع الرضاعة',
       steps: [
         PlanStep('Count wet nappies, not minutes', 'احسبي الحفاضات المبللة لا الدقائق'),
-        PlanStep('Ask one person for a specific favour', 'اطلبي من شخص واحد خدمة محددة'),
+        PlanStep('Ask one person for a specific favor', 'اطلبي من شخص واحد خدمة محددة'),
         PlanStep('Keep the wound clean and dry', 'أبقي الجرح نظيفاً وجافاً'),
       ],
     ),
@@ -799,7 +800,7 @@ const AppSpec spec = AppSpec(
       ],
     ),
     Week(
-      titleEn: 'Week 12: close the programme',
+      titleEn: 'Week 12: close the program',
       titleAr: 'الأسبوع الثاني عشر: أنهِ البرنامج',
       steps: [
         PlanStep('Read the twelve-week summary', 'اقرئي ملخص الاثني عشر أسبوعاً'),
