@@ -4,7 +4,7 @@ Twelve-week postpartum and C-section recovery programme: weekly steps, bleeding 
 
 - Package: `com.roidnet.postpartumrecovery`
 - Name: Postpartum Recovery Plan / خطة التعافي بعد الولادة
-- Content: 56 guide entries in English and Arabic, 10 sections, 12 programme weeks, 5 log fields.
+- Content: 77 guide entries in English and Arabic, 14 sections, 12 programme weeks, 5 log fields.
 - Languages: English and Arabic, full RTL, Latin digits.
 - Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
 
