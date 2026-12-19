@@ -751,7 +751,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 8: test the pelvic floor',
-      titleAr: 'الأسبوع الثامن: اختبر قاع الحوض',
+      titleAr: 'الأسبوع الثامن: اختبري قاع الحوض',
       steps: [
         PlanStep('Notice leaking when you cough or jump', 'لاحظي التسريب عند السعال أو القفز'),
         PlanStep('If leaking, stop running and get assessed', 'إن حدث تسريب فأوقفي الجري واطلبي تقييماً'),
