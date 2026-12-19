@@ -22,11 +22,6 @@ class SignatureSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          lang == 'ar' ? 'مسار التعافي' : 'Recovery rail',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 10),
         Row(
           children: [
             for (var i = 0; i < 12; i++)
