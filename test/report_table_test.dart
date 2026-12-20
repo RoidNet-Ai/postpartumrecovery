@@ -48,7 +48,10 @@ void main() {
     expect(find.textContaining(' | '), findsNothing,
         reason: 'the report still joins a row with pipes');
     expect(find.text('2 entries · 12 Dec to 19 Dec'), findsOneWidget);
-    expect(find.textContaining('Scales run from 0 to 10'), findsOneWidget);
+    // The sentence names the columns that are scales, so it cannot be read as
+    // covering a column of minutes or degrees.
+    expect(find.textContaining('Pain, Mood and Sleep run from 0 to 10'),
+        findsOneWidget);
   });
 
   testWidgets('an empty report explains itself and offers nothing to share',
@@ -64,5 +67,24 @@ void main() {
     await show(tester, ReportPage(state: state), 'ar');
     expect(find.textContaining('لا تسجيلات بعد'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('the Arabic header counts by the Arabic rule', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarded': true,
+      'locale': 'ar',
+      'flags': '{}',
+      'steps': <String>[],
+      'entries':
+          '[{"date":"2026-12-19T09:00:00.000","values":{"bleeding":"light","pain":3,"mood":7,"sleep":6,"pelvic":3},"note":""},'
+              '{"date":"2026-12-12T09:00:00.000","values":{"bleeding":"none","pain":5,"mood":6,"sleep":5,"pelvic":2},"note":""}]',
+    });
+    final state = AppState();
+    await state.load();
+    await show(tester, ReportPage(state: state), 'ar');
+    // Two takes the dual, not the plural: "2 تسجيلات" is what a translation
+    // tool writes.
+    expect(find.textContaining('تسجيلان'), findsOneWidget);
+    expect(find.textContaining('2 تسجيلات'), findsNothing);
   });
 }

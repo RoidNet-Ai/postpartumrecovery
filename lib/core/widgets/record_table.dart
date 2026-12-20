@@ -197,14 +197,27 @@ class RecordTable extends StatelessWidget {
         : lat(rounded);
   }
 
+  /// The sentence under the table names the columns it is about.
+  ///
+  /// "Scales run from 0 to 10" beside a column of degrees was one sentence
+  /// covering two kinds of number, and a knee bend of 95 is not a scale. The
+  /// columns that are scales are named, and the rest carry their unit in the
+  /// heading.
   String _scaleNote(List<LogField> columns) {
-    final top = columns
-        .where((field) => field.kind == FieldKind.scale)
-        .map((field) => field.max)
-        .reduce((a, b) => a > b ? a : b);
+    final scaled =
+        columns.where((field) => field.kind == FieldKind.scale).toList();
+    if (scaled.isEmpty) return '';
+    final top = scaled.map((field) => field.max).reduce((a, b) => a > b ? a : b);
+    final names = [
+      for (final field in scaled) heading(field).replaceAll('\n', ' '),
+    ];
+    final last = names.removeLast();
+    final list = names.isEmpty
+        ? last
+        : '${names.join(lang == 'ar' ? '، ' : ', ')}${lang == 'ar' ? ' و' : ' and '}$last';
     return lang == 'ar'
-        ? 'المقاييس من ${lat(0)} إلى ${lat(top)}'
-        : 'Scales run from ${lat(0)} to ${lat(top)}';
+        ? '$list من ${lat(0)} إلى ${lat(top)}'
+        : '$list ${scaled.length == 1 ? 'runs' : 'run'} from ${lat(0)} to ${lat(top)}';
   }
 
   Widget _cell(
@@ -243,8 +256,11 @@ List<String> recordTableLines(
 }) {
   String heading(LogField field) {
     final pair = shortLabels[field.key];
-    if (pair == null) return field.label(lang);
-    return lang == 'ar' ? pair[1] : pair[0];
+    final label =
+        pair == null ? field.label(lang) : (lang == 'ar' ? pair[1] : pair[0]);
+    // A heading may be given on two lines to keep a wide table on a phone; the
+    // pasted text is one line per row, so the break becomes a space.
+    return label.replaceAll('\n', ' ');
   }
 
   final columns =

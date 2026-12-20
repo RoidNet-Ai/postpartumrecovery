@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/arabic.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -95,7 +96,18 @@ class ReportPage extends StatelessWidget {
   /// "3 entries · 5 Dec to 19 Dec", and a single day where there is one.
   String _span(String lang) {
     final entries = state.entries;
-    final count = '${lat(entries.length)} ${t('entries', lang)}';
+    // Arabic counts by its own rule: one, the dual, the plural to ten, then
+    // the singular accusative. "2 تسجيلات" reads as a machine translation.
+    final count = countWithUnit(
+      entries.length,
+      lang,
+      one: 'تسجيل واحد',
+      two: 'تسجيلان',
+      few: 'تسجيلات',
+      many: 'تسجيلًا',
+      singular: 'entry',
+      plural: 'entries',
+    );
     if (entries.isEmpty) return count;
     final newest = shortDate(entries.first.date, lang);
     final oldest = shortDate(entries.last.date, lang);
