@@ -15,11 +15,27 @@ import '../program/program_page.dart';
 import '../report/report_page.dart';
 import '../settings/settings_page.dart';
 import '../signature/signature_section.dart';
+import '../trends/trends_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.state});
+  const HomePage({
+    super.key,
+    required this.state,
+    this.openMedicines,
+    this.openSound,
+  });
 
   final AppState state;
+
+  /// The screens this app has, opened by the app rather than imported here.
+  ///
+  /// A tile is layout; the page behind it is the app's. The kit's home page cannot
+  /// import a screen the app does not have - Dart imports are not conditional, and
+  /// the sound screen alone drags an audio dependency into every app that takes the
+  /// home page, whether or not it plays anything. So the app opens its own screens,
+  /// and a tile renders only when both its flag and its opener are there.
+  final Future<void> Function(BuildContext)? openMedicines;
+  final void Function(BuildContext)? openSound;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +75,24 @@ class HomePage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: SignatureSection(state: state),
+              ),
+            ),
+          ],
+          if (spec.hasTrends) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.show_chart),
+                title: Text(spec.trendTitleEn.isEmpty
+                    ? (lang == 'ar' ? 'الاتجاه' : 'Trends')
+                    : (lang == 'ar' ? spec.trendTitleAr : spec.trendTitleEn)),
+                subtitle: Text(lang == 'ar'
+                    ? 'آخر أسبوعين، وما كتبته في أيامك الأسوأ'
+                    : 'The last fortnight, and what you noted on the worse days'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => TrendsPage(state: state)),
+                ),
               ),
             ),
           ],
@@ -163,6 +197,22 @@ class HomePage extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => GuidePage(state: state)),
                   ),
                 ),
+                if (spec.hasMedicines && openMedicines != null)
+                  ListTile(
+                    leading: const Icon(Icons.medication_outlined),
+                    title: Text(lang == 'ar'
+                        ? 'أدويتي وقواعدها'
+                        : 'My medicines and their rules'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => openMedicines!(context),
+                  ),
+                if (spec.hasSound && openSound != null)
+                  ListTile(
+                    leading: const Icon(Icons.graphic_eq),
+                    title: Text(lang == 'ar' ? 'أصوات' : 'Sounds'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => openSound!(context),
+                  ),
                 if (spec.foods.isNotEmpty)
                   ListTile(
                     leading: const Icon(Icons.local_dining_outlined),
