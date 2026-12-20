@@ -106,7 +106,10 @@ class _LogPageState extends State<LogPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Card(
                 child: ListTile(
-                  title: Text(latDate(entries[i].date)),
+                  // The row is a date a person reads, so it takes the app's own
+                  // formatter: "18 December 2026" / "18 ديسمبر 2026", not the raw
+                  // ISO string the model stores.
+                  title: Text(readableDate(entries[i].date, lang)),
                   subtitle: Text(_describe(entries[i], lang)),
                   trailing: TextButton(
                     onPressed: () => widget.state.removeEntry(i),
