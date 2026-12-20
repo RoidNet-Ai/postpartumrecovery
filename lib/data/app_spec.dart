@@ -3,6 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../spec.dart';
 
 const AppSpec spec = AppSpec(
+  strings: {
+    'start_here_f': ['Start here', 'ابدئي من هنا'],
+    'pick_date_f': ['Set the start date', 'حددي تاريخ البداية'],
+    'example_clear_f': ['Clear the example', 'امسحي المثال'],
+    'add_entry_f': ['Add entry', 'أضيفي تسجيلاً'],
+    'read_more_f': ['Read more', 'اقرئي المزيد'],
+    'share_report_f': ['Share summary', 'شاركي الملخص'],
+    'open_source_f': ['Open source', 'افتحي المصدر'],
+  },
   id: 'postpartumrecovery',
   packageId: 'com.roidnet.postpartumrecovery',
   nameEn: 'Postpartum Recovery Plan',

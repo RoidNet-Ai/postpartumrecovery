@@ -135,6 +135,7 @@ class AppSpec {
     this.redFlags = const [],
     this.reportTitleEn = 'Summary',
     this.hasSignature = false,
+    this.strings = const {},
     this.signatureTitleEn = '',
     this.signatureTitleAr = '',
     this.reportTitleAr = 'الملخص',
@@ -170,6 +171,11 @@ class AppSpec {
   final String disclaimerEn;
   final String disclaimerAr;
   final bool hasSignature;
+
+  /// Chrome this app adds to the shared table, key -> [en, ar]. Ported from the
+  /// engine's kit for the feminine twins, which no longer live in the table
+  /// every app carries.
+  final Map<String, List<String>> strings;
   final String signatureTitleEn;
   final String signatureTitleAr;
   final String reportTitleEn;
