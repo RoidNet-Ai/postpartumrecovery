@@ -18,6 +18,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'sources': {'en': 'Sources', 'ar': 'المصادر'},
   'disclaimer': {'en': 'Important', 'ar': 'تنبيه مهم'},
   'start_here': {'en': 'Start here', 'ar': 'ابدأ من هنا'},
+  'start_here_f': {'en': 'Start here', 'ar': 'ابدئي من هنا'},
   'your_progress': {'en': 'Your progress', 'ar': 'تقدمك'},
   'example_title': {'en': 'This is an example', 'ar': 'هذا مثال'},
   'example_body': {
@@ -75,7 +76,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'pick_date': {'en': 'Set the start date', 'ar': 'حدد تاريخ البداية'},
   'pick_date_f': {'en': 'Set the start date', 'ar': 'حددي تاريخ البداية'},
   'example_clear_f': {'en': 'Clear the example', 'ar': 'امسحي المثال'},
-  'add_entry_f': {'en': 'Add entry', 'ar': 'أضيفي تسجيلة'},
+  'add_entry_f': {'en': 'Add entry', 'ar': 'أضيفي تسجيلاً'},
   'read_more_f': {'en': 'Read more', 'ar': 'اقرئي المزيد'},
   'share_report_f': {'en': 'Share summary', 'ar': 'شاركي الملخص'},
   'open_source_f': {'en': 'Open source', 'ar': 'افتحي المصدر'},

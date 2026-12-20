@@ -294,7 +294,7 @@ class _WeekCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 lang == 'ar'
-                    ? 'حدد تاريخ البداية ليعرض التطبيق خطوة اليوم بدل أن تعد الأسابيع بنفسك.'
+                    ? 'حددي تاريخ البداية ليعرض التطبيق خطوة اليوم بدل أن تعد الأسابيع بنفسك.'
                     : "Set the start date and the app shows today's step instead of asking you to count weeks.",
                 style: Theme.of(context).textTheme.bodySmall,
               ),

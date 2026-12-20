@@ -72,7 +72,7 @@ class SignatureSection extends StatelessWidget {
         if (moods.isEmpty)
           Text(
             lang == 'ar'
-                ? 'سجّل مزاجك مساءً ليظهر هنا.'
+                ? 'سجّلي مزاجك مساءً ليظهر هنا.'
                 : 'Log your mood in the evening to see it here.',
             style: Theme.of(context).textTheme.bodySmall,
           )
