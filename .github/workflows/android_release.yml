@@ -46,9 +46,12 @@ on:
         default: false
         type: boolean
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# No concurrency block here. The shared workflow sets one for itself, and in a
+# called workflow `github.workflow` is the CALLER's name, so the group it builds
+# is the same string this file used to build. Two workflows in one group cancel
+# each other, and cancel-in-progress did exactly that: the release job was
+# cancelled as it was created, the run came back "failure" with only the
+# data-safety job in it, and nothing said why.
 
 # The called workflow reads the artifacts of this run's commit, and publishes
 # the release, so both permissions have to come from here: a called workflow
