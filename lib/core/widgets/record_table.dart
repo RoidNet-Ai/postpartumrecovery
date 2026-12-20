@@ -1,0 +1,292 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/app_spec.dart';
+import '../../spec.dart';
+import '../l10n/digits.dart';
+import '../l10n/strings.dart';
+import '../state/app_state.dart';
+
+/// The record as a table: one row per day, one column per measure, the note
+/// under its own row, and the average on the last line.
+///
+/// This widget is app-agnostic on purpose. It reads the app's own log fields,
+/// and an app that wants shorter column headings passes them in through
+/// [shortLabels] rather than this file learning about that app's fields. If a
+/// future app needs a variation inside this widget, the widget is wrong - the
+/// answer is a parameter, not a special case.
+class RecordTable extends StatelessWidget {
+  const RecordTable({
+    super.key,
+    required this.entries,
+    required this.lang,
+    this.shortLabels = const {},
+  });
+
+  final List<LogEntry> entries;
+  final String lang;
+
+  /// Column headings shorter than the log form's labels, keyed by field key:
+  /// `{'sleep': ['Sleep', 'النوم']}`. A field with no entry here uses its label.
+  final Map<String, List<String>> shortLabels;
+
+  String heading(LogField field) {
+    final pair = shortLabels[field.key];
+    if (pair == null) return field.label(lang);
+    return lang == 'ar' ? pair[1] : pair[0];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final columns = recordColumns();
+    final headerStyle =
+        theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700);
+    final cellStyle = theme.textTheme.bodySmall ?? const TextStyle();
+
+    // Column widths are measured from the strings they hold, not guessed in
+    // pixels: a fixed width that fits "Sleep" in one font breaks it into "Slee"
+    // and "p" in another, and a text scaler does the same to any hard number.
+    final dateCells = <String>[
+      lang == 'ar' ? 'التاريخ' : 'Date',
+      for (final entry in entries) shortDate(entry.date, lang),
+      t('average', lang),
+    ];
+    final dateWidth = _widthOf(context, dateCells, headerStyle, cellStyle);
+    final cells = <LogField, List<String>>{
+      for (final field in columns)
+        field: <String>[
+          heading(field),
+          for (final entry in entries)
+            recordValue(field, entry.values[field.key], lang),
+          _average(field),
+        ],
+    };
+    final widths = <LogField, double>{
+      for (final field in columns)
+        field: _widthOf(context, cells[field]!, headerStyle, cellStyle),
+    };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _cell(context, dateCells.first,
+                          width: dateWidth, style: headerStyle),
+                      for (final field in columns)
+                        _cell(context, cells[field]!.first,
+                            width: widths[field]!, style: headerStyle),
+                    ],
+                  ),
+                  Divider(height: 12, color: scheme.outlineVariant),
+                  for (var i = 0; i < entries.length; i++) ...[
+                    Row(
+                      children: [
+                        _cell(context, dateCells[i + 1],
+                            width: dateWidth, style: cellStyle),
+                        for (final field in columns)
+                          _cell(context, cells[field]![i + 1],
+                              width: widths[field]!, style: cellStyle),
+                      ],
+                    ),
+                    if (entries[i].note.trim().isNotEmpty)
+                      Padding(
+                        // A note under a date column with nothing tying it to
+                        // the row above reads as a stray value, and in Arabic it
+                        // lands directly under the date. The rule down the edge
+                        // and the label say which row it belongs to.
+                        padding: const EdgeInsetsDirectional.only(
+                            start: 8, top: 2, bottom: 4),
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.only(start: 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              left: BorderSide(
+                                width: 2,
+                                color: scheme.outlineVariant,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            '${t('notes', lang)}: ${entries[i].note.trim()}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Divider(
+                      height: 10,
+                      color: scheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ],
+                  Row(
+                    children: [
+                      _cell(context, dateCells.last,
+                          width: dateWidth, style: headerStyle),
+                      for (final field in columns)
+                        _cell(context, cells[field]!.last,
+                            width: widths[field]!, style: headerStyle),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Outside the scroller, so it wraps to the card rather than running
+            // off the end of the table.
+            if (columns.any((field) => field.kind == FieldKind.scale)) ...[
+              const SizedBox(height: 6),
+              Text(_scaleNote(columns), style: theme.textTheme.bodySmall),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The columns a record table carries: every logged measure except free text,
+  /// which has no width of its own and belongs in the note under its row.
+  List<LogField> recordColumns() =>
+      spec.logFields.where((field) => field.kind != FieldKind.text).toList();
+
+  double _widthOf(
+    BuildContext context,
+    List<String> texts,
+    TextStyle? headerStyle,
+    TextStyle cellStyle,
+  ) {
+    var widest = 0.0;
+    for (var i = 0; i < texts.length; i++) {
+      final style = (i == 0 || i == texts.length - 1) ? headerStyle : cellStyle;
+      final painter = TextPainter(
+        text: TextSpan(text: texts[i], style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+    }
+    return widest.ceilToDouble() + 5;
+  }
+
+  /// The mean of the numbers logged for a column, or nothing where the column
+  /// is a choice: an average of "none" would be a number that means nothing.
+  String _average(LogField field) {
+    if (field.kind == FieldKind.choice || field.kind == FieldKind.text) {
+      return '';
+    }
+    final numbers = entries
+        .map((entry) => entry.values[field.key])
+        .whereType<num>()
+        .map((value) => value.toDouble())
+        .toList();
+    if (numbers.isEmpty) return '';
+    final mean = numbers.reduce((a, b) => a + b) / numbers.length;
+    final rounded = (mean * 10).round() / 10;
+    return rounded == rounded.roundToDouble()
+        ? lat(rounded.toInt())
+        : lat(rounded);
+  }
+
+  String _scaleNote(List<LogField> columns) {
+    final top = columns
+        .where((field) => field.kind == FieldKind.scale)
+        .map((field) => field.max)
+        .reduce((a, b) => a > b ? a : b);
+    return lang == 'ar'
+        ? 'المقاييس من ${lat(0)} إلى ${lat(top)}'
+        : 'Scales run from ${lat(0)} to ${lat(top)}';
+  }
+
+  Widget _cell(
+    BuildContext context,
+    String text, {
+    required double width,
+    required TextStyle? style,
+  }) {
+    return Container(
+      width: width,
+      padding: const EdgeInsetsDirectional.only(end: 5),
+      child: Text(text, style: style, softWrap: false),
+    );
+  }
+}
+
+/// A stored value as it should read: numbers in Latin digits, a choice in the
+/// language the person is reading, anything else as written.
+String recordValue(LogField field, Object? value, String lang) {
+  if (value == null) return '';
+  final text = '$value';
+  if (text.trim().isEmpty) return '';
+  if (value is num) return lat(value);
+  for (final choice in field.choices) {
+    if (choice.value == text) return choice.label(lang);
+  }
+  return text;
+}
+
+/// The same table as text, for pasting into a message. Columns are padded so it
+/// stays a table wherever it is pasted.
+List<String> recordTableLines(
+  List<LogEntry> entries,
+  String lang, {
+  Map<String, List<String>> shortLabels = const {},
+}) {
+  String heading(LogField field) {
+    final pair = shortLabels[field.key];
+    if (pair == null) return field.label(lang);
+    return lang == 'ar' ? pair[1] : pair[0];
+  }
+
+  final columns =
+      spec.logFields.where((field) => field.kind != FieldKind.text).toList();
+  final headers = <String>[
+    lang == 'ar' ? 'التاريخ' : 'Date',
+    for (final field in columns) heading(field),
+  ];
+  final rows = <List<String>>[
+    for (final entry in entries)
+      <String>[
+        shortDate(entry.date, lang),
+        for (final field in columns)
+          recordValue(field, entry.values[field.key], lang),
+      ],
+  ];
+  final widths = <int>[
+    for (var i = 0; i < headers.length; i++)
+      [headers[i].length, ...rows.map((row) => row[i].length)]
+          .reduce((a, b) => a > b ? a : b),
+  ];
+  String pad(List<String> cells) {
+    final buffer = StringBuffer();
+    for (var i = 0; i < cells.length; i++) {
+      buffer.write(cells[i]);
+      if (i < cells.length - 1) {
+        buffer.write(' ' * (widths[i] - cells[i].length + 2));
+      }
+    }
+    return buffer.toString();
+  }
+
+  final lines = <String>[
+    pad(headers),
+    pad([for (final width in widths) '-' * width]),
+  ];
+  for (var i = 0; i < rows.length; i++) {
+    lines.add(pad(rows[i]));
+    final note = entries[i].note.trim();
+    if (note.isNotEmpty) {
+      lines.add('  ${t('notes', lang)}: $note');
+    }
+  }
+  return lines;
+}

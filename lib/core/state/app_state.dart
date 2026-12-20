@@ -179,7 +179,6 @@ class AppState extends ChangeNotifier {
       'saved': [12, 13, 14],
       'loudness': [6, 5, 5],
       'distress': [4, 4, 3],
-      'zones': ['Left toes, Right heel', 'Left sole', 'Right between toes'],
       'swelling': [2, 1, 1],
     };
     final fixed = byKey[field.key];
@@ -192,7 +191,10 @@ class AppState extends ChangeNotifier {
         // that reads as a measurement of something else.
         return ((field.min + field.max) / 2).round();
       case FieldKind.text:
-        return 'Example';
+        // No sample text. An English placeholder would be English content in an
+        // Arabic app, and a translated one would be a sentence this app does not
+        // own - the field belongs to the person.
+        return '';
       case FieldKind.choice:
         return field.choices.isEmpty ? 'example' : field.choices.first.value;
     }

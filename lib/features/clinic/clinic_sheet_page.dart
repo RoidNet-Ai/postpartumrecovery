@@ -6,6 +6,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/monetize/billing.dart';
 import '../../core/monetize/paywall.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/record_table.dart';
 import '../../data/app_spec.dart';
 import '../../spec.dart';
 
@@ -144,10 +145,40 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
-                  child: SelectableText(lines.join('\n'),
-                      style: const TextStyle(height: 1.6)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(spec.name(lang), style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${t('sheet_prepared', lang)} ${readableDate(DateTime.now(), lang)}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 12),
+              if (widget.state.entries.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      lang == 'ar'
+                          ? 'لا تسجيلات بعد. سجّلي يوماً من شاشة السجل وسيظهر هنا كصف في الجدول.'
+                          : 'Nothing recorded yet. Log a day from the log screen and it appears here as a row in the table.',
+                      style: const TextStyle(height: 1.5),
+                    ),
+                  ),
+                )
+              else
+                RecordTable(
+                  entries: widget.state.entries,
+                  lang: lang,
+                  shortLabels: const {
+                    'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض'],
+                  },
+                ),
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: () async {

@@ -4,18 +4,30 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/record_table.dart';
 import '../../data/app_spec.dart';
-import '../../spec.dart';
 
+/// The record as a page for an appointment: the days as rows, the measures as
+/// columns, and the average on the last line.
+///
+/// It used to be one block of stored text with every value joined to its date by
+/// " | ", which is not a page anyone can hand to a midwife and has no place in
+/// it to end a frame.
 class ReportPage extends StatelessWidget {
   const ReportPage({super.key, required this.state});
   final AppState state;
 
+  /// Column headings shorter than the log form's labels. The form has a whole
+  /// row per field; a column has the width of its widest word.
+  static const _short = <String, List<String>>{
+    'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض'],
+  };
+
   @override
   Widget build(BuildContext context) {
     final lang = state.lang;
+    final theme = Theme.of(context);
     final entries = state.entries;
-    final lines = _buildLines(entries, lang);
     return Scaffold(
       appBar: AppBar(title: Text(spec.reportTitle(lang))),
       body: ListView(
@@ -24,66 +36,88 @@ class ReportPage extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: SelectableText(lines.join('\n'),
-                  style: const TextStyle(height: 1.6)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(spec.name(lang), style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    lang == 'ar'
+                        ? 'أُعدّ في ${readableDate(DateTime.now(), lang)}'
+                        : 'Prepared ${readableDate(DateTime.now(), lang)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _span(lang),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton.tonalIcon(
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: lines.join('\n')));
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(t('saved', lang))));
-            },
-            icon: const Icon(Icons.copy_all_outlined),
-            label: Text(t('share_report', lang)),
-          ),
+          if (entries.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  lang == 'ar'
+                      ? 'لا تسجيلات بعد. سجّلي يوماً من شاشة السجل، وسيتكوّن هذا الملخص من نفسه.'
+                      : 'Nothing recorded yet. Log a day from the log screen and this summary builds itself.',
+                  style: const TextStyle(height: 1.5),
+                ),
+              ),
+            )
+          else
+            RecordTable(entries: entries, lang: lang, shortLabels: _short),
           const SizedBox(height: 12),
-          Text(
-            spec.disclaimer(lang),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(spec.disclaimer(lang), style: theme.textTheme.bodySmall),
+          if (entries.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () async {
+                await Clipboard.setData(
+                    ClipboardData(text: _lines(lang).join('\n')));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(t('saved', lang))));
+              },
+              icon: const Icon(Icons.copy_all_outlined),
+              label: Text(t('share_report', lang)),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  List<String> _buildLines(List<LogEntry> entries, String lang) {
-    final lines = <String>[];
-    lines.add('${spec.name(lang)} - ${spec.reportTitle(lang)}');
-    lines.add('${t('entries', lang)}: ${lat(entries.length)}');
-    if (entries.isNotEmpty) {
-      lines.add('${t('history', lang)}: ${latDate(entries.first.date)} - ${latDate(entries.last.date)}');
-    }
-    for (final field in spec.logFields) {
-      final numbers = entries
-          .map((entry) => entry.values[field.key])
-          .whereType<num>()
-          .map((value) => value.toDouble())
-          .toList();
-      if (numbers.isEmpty) continue;
-      final avg = numbers.reduce((a, b) => a + b) / numbers.length;
-      final rounded = (avg * 10).round() / 10;
-      lines.add('${field.label(lang)}: ${t('average', lang)} ${lat(rounded)}');
-    }
-    lines.add('');
-    for (final entry in entries.take(30)) {
-      final parts = <String>[latDate(entry.date)];
-      for (final field in spec.logFields) {
-        final value = entry.values[field.key];
-        if (value == null || value.toString().isEmpty) continue;
-        var text = value.toString();
-        if (field.kind == FieldKind.choice) {
-          for (final choice in field.choices) {
-            if (choice.value == text) text = choice.label(lang);
-          }
-        }
-        parts.add('${field.label(lang)} ${lat(text)}');
-      }
-      if (entry.note.isNotEmpty) parts.add(entry.note);
-      lines.add(parts.join(' | '));
-    }
-    return lines;
+  /// "3 entries · 5 Dec to 19 Dec", and a single day where there is one.
+  String _span(String lang) {
+    final entries = state.entries;
+    final count = '${lat(entries.length)} ${t('entries', lang)}';
+    if (entries.isEmpty) return count;
+    final newest = shortDate(entries.first.date, lang);
+    final oldest = shortDate(entries.last.date, lang);
+    if (newest == oldest) return '$count · $newest';
+    return lang == 'ar'
+        ? '$count · من $oldest إلى $newest'
+        : '$count · $oldest to $newest';
+  }
+
+  /// The same page as text, for pasting into a message to a midwife.
+  List<String> _lines(String lang) {
+    final entries = state.entries;
+    return <String>[
+      spec.name(lang),
+      spec.reportTitle(lang),
+      '${t('sheet_prepared', lang)}: ${readableDate(DateTime.now(), lang)}',
+      _span(lang),
+      '',
+      ...recordTableLines(entries, lang, shortLabels: _short),
+      '',
+      spec.disclaimer(lang),
+      'RoidNet · roidnet.com',
+    ];
   }
 }
