@@ -76,12 +76,19 @@ Future<void> loadFonts() async {
     ..addFont(bytes('assets/fonts/almarai/Almarai-Bold.ttf'));
   await almarai.load();
 
-  final root = Platform.environment['FLUTTER_ROOT'] ?? '';
-  final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-  if (icons.existsSync()) {
-    final loader = FontLoader('MaterialIcons')..addFont(bytes(icons.path));
-    await loader.load();
+  // A missing icon font is fatal, not skipped. A capture that quietly draws
+  // every icon as an empty box still passes, and then the set it uploads is
+  // boxes all the way to the store. The path comes from the SDK that is running
+  // the test, never from one machine's /tmp.
+  final root = Platform.environment['FLUTTER_ROOT'];
+  final icons = root == null || root.isEmpty
+      ? null
+      : File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (icons == null || !icons.existsSync()) {
+    throw StateError('MaterialIcons font not found under FLUTTER_ROOT: $root');
   }
+  final loader = FontLoader('MaterialIcons')..addFont(bytes(icons.path));
+  await loader.load();
 }
 
 // ----------------------------------------------------------------- surface ---

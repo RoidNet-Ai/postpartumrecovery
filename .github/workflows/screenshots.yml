@@ -35,6 +35,10 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
+        # --update-goldens is not optional here. The capture compares the frames
+        # it draws against the set in the repo, so a run without it fails on the
+        # committed set and looks exactly like a real defect. The set is the
+        # deliverable; the comparison is the check that it did not drift.
         run: flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
       - name: Check the set is one run of the right size
         run: python3 store/screenshots/tools/capture_check.py test/screenshots
