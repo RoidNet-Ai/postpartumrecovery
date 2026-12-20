@@ -31,7 +31,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'mark_done': {'en': 'Mark done', 'ar': 'تم'},
   'done': {'en': 'Done', 'ar': 'منجز'},
   'not_started': {'en': 'Not started', 'ar': 'لم يبدأ'},
-  'add_entry': {'en': 'Add entry', 'ar': 'أضف تسجيلة'},
+  'add_entry': {'en': 'Add entry', 'ar': 'أضف تسجيلاً'},
   'save': {'en': 'Save', 'ar': 'حفظ'},
   'cancel': {'en': 'Cancel', 'ar': 'إلغاء'},
   'delete': {'en': 'Delete', 'ar': 'حذف'},
