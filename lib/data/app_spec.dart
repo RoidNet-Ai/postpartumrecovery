@@ -33,7 +33,7 @@ const AppSpec spec = AppSpec(
   reportTitleEn: 'Recovery record',
   reportTitleAr: 'سجل التعافي',
   shortLabels: {
-    'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض'],
+    'pelvic': ['Pelvic sets', 'قاع الحوض'],
   },
   sections: [
     Section(

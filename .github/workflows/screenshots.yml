@@ -1,0 +1,45 @@
+name: store screenshots
+
+# Every push renders the app's store screenshot set from the app's own screens
+# and uploads it. Nothing is committed and no store is touched: the artifact is
+# the deliverable, and a release consumes the artifact from the build it is
+# releasing rather than from a folder somebody filled by hand.
+#
+# The generator owns this file. The repo's own build workflow is parked and is
+# not written here, so a regeneration cannot overwrite the release pipeline.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Render the set
+        env:
+          STORE_SHOTS: '1'
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: flutter test test/screenshot_test.dart --update-goldens
+      - name: Check the set is one run of the right size
+        run: python3 store/screenshots/tools/capture_check.py test/screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: test/screenshots/
+          if-no-files-found: error

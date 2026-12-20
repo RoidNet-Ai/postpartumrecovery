@@ -139,13 +139,19 @@ Future<void> pumpApp(WidgetTester tester, AppState state) async {
 /// because a placeholder there is a sentence the app does not own - and an
 /// English one inside an Arabic frame is a defect with a name.
 Object? seedValue(LogField field, int index) {
+  // Each field gets its own series. One generator feeding every scale made
+  // pain, mood and sleep identical in every row, and three columns saying a
+  // person felt the same amount of three different things reads as a mock even
+  // to someone who is not looking for one. The phase comes from the field's own
+  // key, so the series is stable between runs and different between fields.
+  final phase = field.key.codeUnits.fold<int>(0, (a, b) => a + b) % 5;
   switch (field.kind) {
     case FieldKind.scale:
-      const spread = [7, 6, 8, 5, 7];
-      return spread[index % spread.length].clamp(field.min, field.max);
+      const spread = [7, 6, 8, 5, 7, 6, 9, 4];
+      return spread[(index + phase) % spread.length].clamp(field.min, field.max);
     case FieldKind.number:
       final mid = ((field.min + field.max) / 2).round();
-      return (mid + index % 3).clamp(field.min, field.max);
+      return (mid + (index + phase) % 4).clamp(field.min, field.max);
     case FieldKind.choice:
       return field.choices.isEmpty ? null : field.choices[index % field.choices.length].value;
     case FieldKind.text:
@@ -214,6 +220,62 @@ Future<AppState> seededState(
   expect(state.showExample, isFalse,
       reason: 'the seed must be a record, not the first-run example');
   return state;
+}
+
+/// Fill the add-entry form the way a person fills it, and read every value back
+/// off the widget before the frame is taken.
+///
+/// This is driven through each widget's own callback rather than by tapping a
+/// position: a tap is a guess about geometry, and geometry mirrors, so 60% of a
+/// slider's width is one number in English and a different number in Arabic.
+/// Three sliders at zero is the state of someone who has not started; a store
+/// frame should show the app being used.
+Future<void> fillLogForm(WidgetTester tester, String lang) async {
+  final sliders = find.byType(Slider);
+  final sliderCount = sliders.evaluate().length;
+  for (var i = 0; i < sliderCount; i++) {
+    final slider = tester.widget<Slider>(find.byType(Slider).at(i));
+    final span = slider.max - slider.min;
+    final target = (slider.min + span * (0.5 + 0.1 * (i % 4))).roundToDouble();
+    slider.onChanged?.call(target);
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider).at(i)).value, target,
+        reason: 'slider $i did not take the value it was given');
+  }
+
+  final dropdowns = find.byType(DropdownButton<String>);
+  final dropdownCount = dropdowns.evaluate().length;
+  for (var i = 0; i < dropdownCount; i++) {
+    final button = tester.widget<DropdownButton<String>>(
+        find.byType(DropdownButton<String>).at(i));
+    final items = button.items ?? const <DropdownMenuItem<String>>[];
+    if (items.length < 2) continue;
+    final value = items[1].value;
+    button.onChanged?.call(value);
+    await tester.pump();
+  }
+
+  // The note is the one field the app does not fill: a person writes it. It is
+  // seeded in the frame's own language, because an English sentence inside an
+  // Arabic record is the defect we named tonight.
+  // The number fields take a number and the notes box takes the sentence. The
+  // note is the free-text field at the end of the form; writing the sentence
+  // into the first field put "Better today." in the pelvic-sets box, which is
+  // the sort of thing only the picture catches.
+  final fields = find.byType(TextField);
+  final fieldCount = fields.evaluate().length;
+  if (fieldCount > 1) {
+    await tester.enterText(fields.first, '18');
+    await tester.enterText(
+        fields.last, lang == 'ar' ? 'أفضل اليوم.' : 'Better today.');
+    // Settle, not one pump: a floating label animates up over a few frames, and
+    // a single pump captures it still sitting on top of the text it labels.
+    await tester.pumpAndSettle();
+  } else if (fieldCount == 1) {
+    await tester.enterText(
+        fields.first, lang == 'ar' ? 'أفضل اليوم.' : 'Better today.');
+    await tester.pump();
+  }
 }
 
 // ------------------------------------------------------------------ frames ---
@@ -311,6 +373,7 @@ void main() {
             await pumpApp(tester, state);
           } else {
             await pumpScreen(tester, frame.builder(state), lang);
+            if (frame.name == '02_log') await fillLogForm(tester, lang);
           }
           // The screen has to be the screen before the picture is evidence.
           expect(find.text(frame.anchor(lang)), findsWidgets,
