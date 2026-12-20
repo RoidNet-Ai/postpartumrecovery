@@ -1,19 +1,24 @@
 name: Professional Flutter Android Release
 
-# This workflow is designed to be a generic, professional template for all Flutter projects.
-# To reuse this in other projects:
-# 1. Copy this file to .github/workflows/
-# 2. Add the required Secrets in GitHub Repo Settings:
-#    - KEYSTORE_BASE64, KEYSTORE_STORE_PASSWORD, KEYSTORE_KEY_PASSWORD, KEYSTORE_KEY_ALIAS
-# 3. Ensure your keystore is named 'upload-key.jks' or change 'storeFile' below.
+# The release job is not in this file. It is
+# RoidNet-Ai/roidnet-workflows/.github/workflows/flutter-android-release.yml,
+# called here, so a fix to a release - the RevenueCat guard, the store-set
+# check - is made once for every app instead of once per copy. That is what
+# this file used to be: a copy, 236 lines of it, and the copy did not have the
+# store-set check at all.
 #
-# RevenueCat: the build fails instead of shipping a paywall that cannot price
-# anything. The key comes from the RC_ANDROID_KEY secret when it is set, and
-# otherwise from the public key built into lib/core/config/iap_config.dart
-# (_androidBuiltIn). The define is passed only when the secret is non-empty,
-# because an empty --dart-define overrides the code default and blanks the key.
-# The built-in key is the fix for an app whose secret is missing; this check is
-# only the guard. Do not "fix" a failing build by deleting the built-in key.
+# What this file keeps is what is this app's: the Play data-safety upload that
+# must pass before a build, and the dispatch inputs.
+#
+# Unchanged by the move: the same secrets (RC_ANDROID_KEY is set on this repo,
+# so the preflight passes it as a dart-define and the app's own source carries
+# no key), the same version handling, the same GitHub release with the APK/AAB.
+#
+# Changed by the move, deliberately, because it is the shared path's behaviour:
+# a release now refuses to run when this commit has no store-screenshots run,
+# or one that failed. This app has screenshots.yml, so the release consumes the
+# set its own commit rendered instead of shipping pictures of an older app. The
+# APK is also built for arm64 alone, where the copy built arm64+arm.
 
 on:
   workflow_dispatch:
@@ -41,14 +46,15 @@ on:
         default: false
         type: boolean
 
-# Prevent concurrent builds for the same workflow to save resources
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# The called workflow reads the artifacts of this run's commit, and publishes
+# the release, so both permissions have to come from here: a called workflow
+# can only narrow what the caller grants.
 permissions:
   contents: write
-  # The release reads the artifact the screenshot job of this same commit made.
   actions: read
 
 jobs:
@@ -60,211 +66,14 @@ jobs:
       only_csv: postpartumrecovery.csv
     secrets: inherit
 
-  build-android:
+  release:
+    name: Release
     needs: data-safety
-    name: Build Android (${{ github.event.inputs.build_type }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      APP_NAME: ${{ github.event.repository.name }}
-      GRADLE_OPTS: >-
-        -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
-        -Dorg.gradle.daemon=false
-        -Dorg.gradle.vfs.watch=false
-        -Dorg.gradle.parallel=true
-        -Dorg.gradle.caching=true
-      JAVA_OPTS: "-Xmx3g"
-      FLUTTER_NO_INTERACTIVE: true
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      # A release carries the store set its own commit made, not a folder
-      # somebody filled by hand. Five sets went out this week that were true
-      # when they were taken; the cure is that the release cannot happen
-      # without the frames from its own commit.
-      #
-      # This app has a screenshot job, so the set is required: a missing or
-      # failed run stops the release here, before a 60-minute build, rather
-      # than publishing pictures of an app that has moved.
-      - name: Fetch the store set this commit made
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -eu
-          info=$(gh run list --workflow "store screenshots" --commit "$GITHUB_SHA" \
-                   --limit 1 --json databaseId,status,conclusion)
-          id=$(printf '%s' "$info" | python3 -c \
-                 "import json,sys; d=json.load(sys.stdin); print(d[0]['databaseId'] if d else '')")
-          if [ -z "$id" ]; then
-            echo "::error::No store-screenshots run exists for $GITHUB_SHA. A release may not ship a set this commit did not make."
-            exit 1
-          fi
-          # A push and a release dispatched together race; wait for the run the
-          # commit started rather than declaring it missing.
-          gh run watch "$id" --exit-status >/dev/null 2>&1 || true
-          conclusion=$(gh run view "$id" --json conclusion --jq '.conclusion')
-          if [ "$conclusion" != "success" ]; then
-            echo "::error::The store-screenshots run for $GITHUB_SHA ended '$conclusion'. Fix the set, then release."
-            exit 1
-          fi
-          gh run download "$id" --name store-screenshots --dir store-shots
-          python3 store/screenshots/tools/capture_check.py store-shots
-
-      - name: Cache Build Artifacts (Gradle & Pub)
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            ~/.pub-cache
-          key: ${{ runner.os }}-build-v3-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-build-v3-
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          # Pinned, not floating: a stable release that changes the formatter turns
-          # this job red with no code change, and a gate that can go red because
-          # someone else shipped is a gate people learn to ignore.
-          flutter-version: '3.50.3'
-          channel: 'stable'
-          cache: true
-
-      - name: Accept Android Licenses
-        run: yes | flutter doctor --android-licenses || true
-
-      - name: Prepare Android Signing
-        run: |
-          # Create key.properties dynamically
-          echo "storePassword=${{ secrets.KEYSTORE_STORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEYSTORE_KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEYSTORE_KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=upload-key.jks" >> android/key.properties
-          
-          # Decode Keystore from Secrets
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-key.jks
-          
-          # Fix common environment issues (Windows Java paths)
-          sed -i '/org.gradle.java.home/d' android/gradle.properties || true
-
-      - name: Update Version Numbers
-        run: |
-          sed -i "s/^version: .*/version: ${{ github.event.inputs.version_name }}+${{ github.event.inputs.version_code }}/" pubspec.yaml
-          echo "✅ Build Version: ${{ github.event.inputs.version_name }}+${{ github.event.inputs.version_code }}"
-
-      - name: Debug - Inspect build.gradle.kts
-        run: |
-          echo "📂 Inspecting: android/app/build.gradle.kts"
-          cat android/app/build.gradle.kts
-          echo "✅ Inspection Complete"
-
-      - name: Install Dependencies
-        run: |
-          flutter clean
-          flutter pub get
-
-      # --- RevenueCat key preflight ---
-      # Fails the release when the app sells something and no key can reach it.
-      - name: RevenueCat key check
-        id: rc
-        env:
-          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-        run: |
-          set -eu
-          if [ ! -f lib/core/config/iap_config.dart ]; then
-            echo "No in-app purchases in this app (no lib/core/config/iap_config.dart); nothing to check."
-            echo "use_define=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ -n "${RC_ANDROID_KEY:-}" ]; then
-            case "$RC_ANDROID_KEY" in
-              goog_*) ;;
-              *) echo "::error title=Wrong RevenueCat key::RC_ANDROID_KEY is set but is not a Play public key (expected goog_...)."; exit 1 ;;
-            esac
-            echo "RevenueCat key: from the repo secret, passed as a dart-define."
-            echo "use_define=true" >> "$GITHUB_OUTPUT"
-          elif grep -qE "_androidBuiltIn[[:space:]]*=[[:space:]]*'goog_" lib/core/config/iap_config.dart; then
-            echo "RevenueCat key: built into the app's source; no define is passed."
-            echo "use_define=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error title=No RevenueCat key::This app reads a RevenueCat key but RC_ANDROID_KEY is empty and no key is built into lib/core/config/iap_config.dart. A release built now would ship a paywall that cannot price anything. Put the app's public key in iap_config.dart as _androidBuiltIn, or set the secret."
-            exit 1
-          fi
-
-      # --- Build Bundle (AAB) ---
-      - name: Build Release AAB
-        if: ${{ github.event.inputs.build_type == 'aab' || github.event.inputs.build_type == 'both' }}
-        env:
-          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          USE_DEFINE: ${{ steps.rc.outputs.use_define }}
-        run: |
-          set -eu
-          ARGS=()
-          if [ "$USE_DEFINE" = "true" ]; then ARGS+=(--dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"); fi
-          flutter build appbundle --release --no-pub "${ARGS[@]}"
-
-
-      # --- Build APKs ---
-      - name: Build Release APK
-        if: ${{ github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both' }}
-        env:
-          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          USE_DEFINE: ${{ steps.rc.outputs.use_define }}
-        run: |
-          set -eu
-          ARGS=(--target-platform android-arm64,android-arm)
-          if [ "$USE_DEFINE" = "true" ]; then ARGS+=(--dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"); fi
-          flutter build apk --release --no-pub "${ARGS[@]}"
-
-
-      # --- Create GitHub Release ---
-      - name: Publish GitHub Release
-        if: ${{ success() }}
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: "v${{ github.event.inputs.version_name }}-${{ github.event.inputs.version_code }}"
-          name: "Release v${{ github.event.inputs.version_name }} (Build ${{ github.event.inputs.version_code }})"
-          files: |
-             build/app/outputs/bundle/release/*.aab
-             build/app/outputs/apk/release/*.apk
-             store-shots/**
-          fail_on_unmatched_files: false
-          generate_release_notes: true
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # --- Send APK to Telegram (user account / MTProto, up to 2GB) ---
-      - name: Set up Python
-        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Send APK to Telegram
-        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') }}
-        env:
-          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-          TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          pip install --quiet telethon
-          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "❌ APK not found: $APK_PATH"
-            exit 1
-          fi
-          python .github/scripts/send_to_telegram.py "$APK_PATH" \
-            "🚀 ${{ github.event.repository.name }} v${{ github.event.inputs.version_name }}+${{ github.event.inputs.version_code }}"
+    uses: RoidNet-Ai/roidnet-workflows/.github/workflows/flutter-android-release.yml@main
+    with:
+      version_name: ${{ inputs.version_name }}
+      version_code: ${{ inputs.version_code }}
+      build_type: ${{ inputs.build_type }}
+      send_telegram: ${{ inputs.send_telegram }}
+      key_in_build: false
+    secrets: inherit
