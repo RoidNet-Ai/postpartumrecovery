@@ -35,7 +35,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
-        run: flutter test test/screenshot_test.dart --update-goldens
+        run: flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
       - name: Check the set is one run of the right size
         run: python3 store/screenshots/tools/capture_check.py test/screenshots
       - uses: actions/upload-artifact@v4

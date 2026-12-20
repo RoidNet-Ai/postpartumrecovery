@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clock/clock.dart';
@@ -28,6 +29,18 @@ class LogEntry {
 }
 
 class AppState extends ChangeNotifier {
+  /// True while the store screenshots are being rendered.
+  ///
+  /// A capture drives the app to reach the screens it photographs, and a tap
+  /// saves a record. That makes every figure in a frame a function of what the
+  /// harness tapped rather than of what it seeded. Under this flag the store is
+  /// the seed and nothing else.
+  ///
+  /// `!kReleaseMode` is part of the constant, not decoration: a build-time flag
+  /// a release binary can reach is a flag the app's own compliance rule refuses.
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
+
   static const _localeKey = 'locale';
   static const _entriesKey = 'entries';
   static const _stepsKey = 'steps';
@@ -61,6 +74,7 @@ class AppState extends ChangeNotifier {
       showExample ? (spec.stepCount ~/ 4) : _doneSteps.length;
 
   Future<void> dismissExample() async {
+    if (captureMode) return;
     _exampleCleared = true;
     await _prefs?.setBool(_exampleKey, true);
     notifyListeners();
@@ -98,36 +112,42 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setDateFlag(String key, DateTime date) async {
+    if (captureMode) return;
     _flags[key] = DateTime(date.year, date.month, date.day).toIso8601String();
     await _prefs?.setString(_flagsKey, jsonEncode(_flags));
     notifyListeners();
   }
 
   Future<void> setFlag(String key, String value) async {
+    if (captureMode) return;
     _flags[key] = value;
     await _prefs?.setString(_flagsKey, jsonEncode(_flags));
     notifyListeners();
   }
 
   Future<void> setLocale(String code) async {
+    if (captureMode) return;
     _locale = code;
     await _prefs?.setString(_localeKey, code);
     notifyListeners();
   }
 
   Future<void> completeOnboarding() async {
+    if (captureMode) return;
     _onboarded = true;
     await _prefs?.setBool(_onboardedKey, true);
     notifyListeners();
   }
 
   Future<void> addEntry(LogEntry entry) async {
+    if (captureMode) return;
     _entries = [entry, ..._entries]..sort((a, b) => b.date.compareTo(a.date));
     await _persistEntries();
     notifyListeners();
   }
 
   Future<void> removeEntry(int index) async {
+    if (captureMode) return;
     if (index < 0 || index >= _entries.length) return;
     _entries.removeAt(index);
     await _persistEntries();
@@ -135,6 +155,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> toggleStep(String stepKey) async {
+    if (captureMode) return;
     if (_doneSteps.contains(stepKey)) {
       _doneSteps.remove(stepKey);
     } else {
@@ -147,6 +168,7 @@ class AppState extends ChangeNotifier {
   bool isStepDone(String stepKey) => _doneSteps.contains(stepKey);
 
   Future<void> resetAll() async {
+    if (captureMode) return;
     _entries = [];
     _doneSteps = {};
     await _prefs?.remove(_entriesKey);

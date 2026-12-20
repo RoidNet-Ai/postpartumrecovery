@@ -386,6 +386,17 @@ void main() {
         }
       }
 
+      // The set is a function of the seed only if nothing the harness did
+      // changed the store on the way to the frames. This assertion is the test
+      // that bites: a two-run diff does not, because a deterministic tap
+      // sequence produces the same wrong picture twice.
+      final storedEntries = jsonDecode(prefs.getString('entries')!) as List<dynamic>;
+      expect(storedEntries.length, kSeedDays,
+          reason: 'the capture changed the record, so the frames show the taps '
+              'rather than the seed. Run with --dart-define=CAPTURE_MODE=true.');
+      expect(prefs.getStringList('steps')!.length, 3,
+          reason: 'the capture changed the programme steps');
+
       writeManifest(framePaths: written, days: kSeedDays);
 
       // Printed so a stale set is caught by reading the log: the numbers a
