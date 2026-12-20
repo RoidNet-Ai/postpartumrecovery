@@ -20,10 +20,23 @@ class RecordTable extends StatelessWidget {
     required this.entries,
     required this.lang,
     this.shortLabels = const {},
+    this.columns = const [],
+    this.textColumnWidth = 110,
   });
 
   final List<LogEntry> entries;
   final String lang;
+
+  /// The fields that become columns, in this order, by field key. Empty means
+  /// every measure: a free-text field is a note, not a column, unless the app
+  /// names it here - a medicine name is the first thing a doctor reads, and it
+  /// belongs in the row, not in prose under it.
+  final List<String> columns;
+
+  /// The width a text column is held to. The value wraps inside it instead of
+  /// widening the table or being cut: an ellipsis that hides the difference
+  /// between metformin and metronidazole is a lie on a clinical sheet.
+  final double textColumnWidth;
 
   /// Column headings shorter than the log form's labels, keyed by field key:
   /// `{'sleep': ['Sleep', 'النوم']}`. A field with no entry here uses its label.
@@ -64,7 +77,13 @@ class RecordTable extends StatelessWidget {
     };
     final widths = <LogField, double>{
       for (final field in columns)
-        field: _widthOf(context, cells[field]!, headerStyle, cellStyle),
+        field: _widthOf(
+          context,
+          cells[field]!,
+          headerStyle,
+          cellStyle,
+          cap: field.kind == FieldKind.text ? textColumnWidth : null,
+        ),
     };
 
     return Card(
@@ -73,12 +92,18 @@ class RecordTable extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SingleChildScrollView(
+            // The width the card has, for the note under a row: a note is a
+            // sentence, not a column, and inside the scroller it would run one
+            // line wide and be cut at the card's edge.
+            LayoutBuilder(builder: (context, constraints) {
+              final noteWidth = constraints.maxWidth;
+              return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _cell(context, dateCells.first,
                           width: dateWidth, style: headerStyle),
@@ -90,12 +115,15 @@ class RecordTable extends StatelessWidget {
                   Divider(height: 12, color: scheme.outlineVariant),
                   for (var i = 0; i < entries.length; i++) ...[
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _cell(context, dateCells[i + 1],
                             width: dateWidth, style: cellStyle),
                         for (final field in columns)
                           _cell(context, cells[field]![i + 1],
-                              width: widths[field]!, style: cellStyle),
+                              width: widths[field]!,
+                              style: cellStyle,
+                              wrap: field.kind == FieldKind.text),
                       ],
                     ),
                     if (entries[i].note.trim().isNotEmpty)
@@ -107,6 +135,7 @@ class RecordTable extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(
                             start: 8, top: 2, bottom: 4),
                         child: Container(
+                          width: noteWidth - 16,
                           padding: const EdgeInsetsDirectional.only(start: 8),
                           decoration: BoxDecoration(
                             border: Border(
@@ -130,6 +159,7 @@ class RecordTable extends StatelessWidget {
                     ),
                   ],
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _cell(context, dateCells.last,
                           width: dateWidth, style: headerStyle),
@@ -140,7 +170,8 @@ class RecordTable extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
+              );
+            }),
             // Outside the scroller, so it wraps to the card rather than running
             // off the end of the table.
             if (columns.any((field) => field.kind == FieldKind.scale)) ...[
@@ -155,15 +186,26 @@ class RecordTable extends StatelessWidget {
 
   /// The columns a record table carries: every logged measure except free text,
   /// which has no width of its own and belongs in the note under its row.
-  List<LogField> recordColumns() =>
-      spec.logFields.where((field) => field.kind != FieldKind.text).toList();
+  List<LogField> recordColumns() {
+    if (columns.isEmpty) {
+      return spec.logFields
+          .where((field) => field.kind != FieldKind.text)
+          .toList();
+    }
+    return [
+      for (final key in columns)
+        for (final field in spec.logFields)
+          if (field.key == key) field,
+    ];
+  }
 
   double _widthOf(
     BuildContext context,
     List<String> texts,
     TextStyle? headerStyle,
-    TextStyle cellStyle,
-  ) {
+    TextStyle cellStyle, {
+    double? cap,
+  }) {
     var widest = 0.0;
     for (var i = 0; i < texts.length; i++) {
       final style = (i == 0 || i == texts.length - 1) ? headerStyle : cellStyle;
@@ -175,7 +217,25 @@ class RecordTable extends StatelessWidget {
       )..layout();
       if (painter.width > widest) widest = painter.width;
     }
-    return widest.ceilToDouble() + 5;
+    final width = widest.ceilToDouble() + 5;
+    if (cap == null || width <= cap) return width;
+    // A cap may not split a word. "Metronidazol / e 400 mg" is a drug name a
+    // doctor has to reassemble, which is the same class of error as an
+    // ellipsis: the column gives way to the longest word it must hold.
+    var word = 0.0;
+    for (final text in texts) {
+      for (final part in text.split(RegExp(r'\s+'))) {
+        final painter = TextPainter(
+          text: TextSpan(text: part, style: cellStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        if (painter.width > word) word = painter.width;
+      }
+    }
+    final needed = word.ceilToDouble() + 5;
+    return needed > cap ? needed : cap;
   }
 
   /// The mean of the numbers logged for a column, or nothing where the column
@@ -192,9 +252,15 @@ class RecordTable extends StatelessWidget {
     if (numbers.isEmpty) return '';
     final mean = numbers.reduce((a, b) => a + b) / numbers.length;
     final rounded = (mean * 10).round() / 10;
-    return rounded == rounded.roundToDouble()
+    final text = rounded == rounded.roundToDouble()
         ? lat(rounded.toInt())
         : lat(rounded);
+    // A mean over two rows printed beside a mean over five is the same defect
+    // as "3 of 4" with an uncounted four: the number has a denominator and the
+    // sheet does not say it. The count rides with the number, and a full column
+    // stays clean.
+    if (numbers.length >= entries.length) return text;
+    return ltrRun('$text (${lat(numbers.length)})');
   }
 
   /// The sentence under the table names the columns it is about.
@@ -217,7 +283,7 @@ class RecordTable extends StatelessWidget {
         : '${names.join(lang == 'ar' ? '، ' : ', ')}${lang == 'ar' ? ' و' : ' and '}$last';
     return lang == 'ar'
         ? '$list من ${lat(0)} إلى ${lat(top)}'
-        : '$list ${scaled.length == 1 ? 'runs' : 'run'} from ${lat(0)} to ${lat(top)}';
+        : '$list: ${lat(0)} to ${lat(top)}';
   }
 
   Widget _cell(
@@ -225,11 +291,12 @@ class RecordTable extends StatelessWidget {
     String text, {
     required double width,
     required TextStyle? style,
+    bool wrap = false,
   }) {
     return Container(
       width: width,
       padding: const EdgeInsetsDirectional.only(end: 5),
-      child: Text(text, style: style, softWrap: false),
+      child: Text(text, style: style, softWrap: wrap),
     );
   }
 }
@@ -253,6 +320,7 @@ List<String> recordTableLines(
   List<LogEntry> entries,
   String lang, {
   Map<String, List<String>> shortLabels = const {},
+  List<String> columns = const [],
 }) {
   String heading(LogField field) {
     final pair = shortLabels[field.key];
@@ -263,17 +331,22 @@ List<String> recordTableLines(
     return label.replaceAll('\n', ' ');
   }
 
-  final columns =
-      spec.logFields.where((field) => field.kind != FieldKind.text).toList();
+  final fields = columns.isEmpty
+      ? spec.logFields.where((field) => field.kind != FieldKind.text).toList()
+      : [
+          for (final key in columns)
+            for (final field in spec.logFields)
+              if (field.key == key) field,
+        ];
   final headers = <String>[
     lang == 'ar' ? 'التاريخ' : 'Date',
-    for (final field in columns) heading(field),
+    for (final field in fields) heading(field),
   ];
   final rows = <List<String>>[
     for (final entry in entries)
       <String>[
         shortDate(entry.date, lang),
-        for (final field in columns)
+        for (final field in fields)
           recordValue(field, entry.values[field.key], lang),
       ],
   ];

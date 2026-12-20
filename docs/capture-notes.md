@@ -43,3 +43,13 @@ pasted text stays one line per row, with the break read as a space.
 
 Check the rendered frame at 390 dp in both languages and count the columns you
 can see. If one is missing, it is not a scroll, it is a hidden measure.
+
+## A pair of frames is shot in one run, from one tree
+
+Two frames of the same record, rendered at different moments, can disagree, and the
+disagreement is invisible until someone reads them side by side. A report that says "over 1
+day that carries both numbers" beside a sheet that says "over the 1 days" is not two bugs,
+it is one stale file: the second was copied to the outbox before the fix and never re-shot.
+
+So the pair is shot in one run, not merely from one tree. A tree can be right while the
+outbox is stale, and only the run tells you the two files came from the same moment.

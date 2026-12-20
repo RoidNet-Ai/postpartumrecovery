@@ -50,8 +50,7 @@ void main() {
     expect(find.text('2 entries · 12 Dec to 19 Dec'), findsOneWidget);
     // The sentence names the columns that are scales, so it cannot be read as
     // covering a column of minutes or degrees.
-    expect(find.textContaining('Pain, Mood and Sleep run from 0 to 10'),
-        findsOneWidget);
+    expect(find.textContaining('Pain, Mood and Sleep: 0 to 10'), findsOneWidget);
   });
 
   testWidgets('an empty report explains itself and offers nothing to share',
@@ -86,5 +85,26 @@ void main() {
     // tool writes.
     expect(find.textContaining('تسجيلان'), findsOneWidget);
     expect(find.textContaining('2 تسجيلات'), findsNothing);
+  });
+
+  testWidgets('an average carries its count when the column is short',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarded': true,
+      'locale': 'en',
+      'flags': '{}',
+      'steps': <String>[],
+      // The second day has no sleep score, so the sleep mean is over one row.
+      'entries':
+          '[{"date":"2026-12-19T09:00:00.000","values":{"bleeding":"light","pain":3,"mood":7,"sleep":6,"pelvic":3},"note":""},'
+              '{"date":"2026-12-12T09:00:00.000","values":{"bleeding":"none","pain":5,"mood":6,"pelvic":2},"note":""}]',
+    });
+    final state = AppState();
+    await state.load();
+    await show(tester, ReportPage(state: state), 'en');
+    // A mean over one row must not sit silently beside a mean over two.
+    expect(find.textContaining('6 (1)'), findsOneWidget);
+    expect(find.textContaining('(2)'), findsNothing,
+        reason: 'a full column should stay clean');
   });
 }
