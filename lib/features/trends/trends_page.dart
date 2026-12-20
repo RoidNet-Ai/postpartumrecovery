@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/arabic_counts.dart';
@@ -20,7 +21,7 @@ class TrendsPage extends StatelessWidget {
     final lang = state.lang;
     final ar = lang == 'ar';
     final scheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
+    final now = clock.now();
     final entries = state.showExample ? _exampleEntries(now, ar) : state.entries;
     final days = lastTrends(
       entries,
