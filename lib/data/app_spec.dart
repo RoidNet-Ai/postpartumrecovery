@@ -15,11 +15,11 @@ const AppSpec spec = AppSpec(
   hasSignature: true,
   hasSound: false,
   hasMedicines: false,
+  feminine: true,
   proHeadlineEn: 'No ads, and one page for the postnatal check.',
   proHeadlineAr: 'بلا إعلانات، وصفحة واحدة لفحص ما بعد الولادة.',
   sheetIntroEn: 'What you noted each day, and the questions worth raising at the check.',
   sheetIntroAr: 'ما دونته كل يوم، والأسئلة الجديرة بالطرح في الفحص.',
-  feminine: true,
   proBenefitsEn: [
     'Your daily check-ins on one sheet',
     'The full record since the first week',
@@ -32,6 +32,9 @@ const AppSpec spec = AppSpec(
   signatureTitleAr: 'مسار التعافي وشريط المزاج',
   reportTitleEn: 'Recovery record',
   reportTitleAr: 'سجل التعافي',
+  shortLabels: {
+    'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض'],
+  },
   sections: [
     Section(
       id: 'first',
@@ -714,7 +717,7 @@ const AppSpec spec = AppSpec(
       titleAr: 'الأسبوع الثاني: إيقاع الرضاعة',
       steps: [
         PlanStep('Count wet nappies, not minutes', 'احسبي الحفاضات المبللة لا الدقائق'),
-        PlanStep('Ask one person for a specific favor', 'اطلبي من شخص واحد خدمة محددة'),
+        PlanStep('Ask one person for a specific favour', 'اطلبي من شخص واحد خدمة محددة'),
         PlanStep('Keep the wound clean and dry', 'أبقي الجرح نظيفاً وجافاً'),
       ],
     ),
@@ -800,7 +803,7 @@ const AppSpec spec = AppSpec(
       ],
     ),
     Week(
-      titleEn: 'Week 12: close the program',
+      titleEn: 'Week 12: close the programme',
       titleAr: 'الأسبوع الثاني عشر: أنهِ البرنامج',
       steps: [
         PlanStep('Read the twelve-week summary', 'اقرئي ملخص الاثني عشر أسبوعاً'),

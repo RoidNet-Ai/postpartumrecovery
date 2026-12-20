@@ -6,7 +6,7 @@ import 'package:postpartumrecovery/core/l10n/strings.dart';
 /// the contract: if a key is added that is not generic, this fails.
 const _genericKeys = {
   'app_language', 'english', 'arabic', 'home', 'today', 'programme', 'log',
-  'guide', 'settings', 'about', 'sources', 'disclaimer', 'start_here', 'start_here_f',
+  'guide', 'settings', 'about', 'sources', 'disclaimer', 'start_here',
   'your_progress', 'example_title', 'example_body', 'example_clear', 'week_n',
   'day_n', 'mark_done', 'done', 'not_started', 'add_entry', 'save', 'cancel',
   'delete', 'history', 'no_entries', 'stats', 'share_report', 'reset',
@@ -14,12 +14,15 @@ const _genericKeys = {
   'completed', 'read_more', 'read_less', 'search', 'nothing_found', 'step',
   'notes', 'optional', 'required', 'saved', 'red_flags', 'quick_actions',
   'week_of', 'streak', 'contact', 'understood', 'average', 'of_word',
+  // The feminine twins and the list noun: the chrome table carries them, so the
+  // contract that guards it has to know them, or a generated app fails its own
+  // guard on the first run.
+  'items', 'start_here_f', 'pick_date_f', 'read_more_f', 'open_source_f',
+  'example_clear_f', 'share_report_f', 'add_entry_f', 'pick_date', 'steps_word',
   'pro_title', 'pro_body', 'pro_no_ads', 'pro_sheet', 'pro_open', 'pro_active',
   'pro_restore', 'pro_unavailable', 'pro_thanks', 'not_now', 'sheet_title',
   'sheet_tile_body', 'sheet_prepared', 'sheet_medicines', 'sheet_record',
   'sheet_ask', 'sheet_locked_title', 'sheet_locked_body', 'ads_note',
-  'steps_word', 'pick_date', 'pick_date_f', 'example_clear_f', 'add_entry_f',
-  'read_more_f', 'share_report_f', 'open_source_f', 'items',
 };
 
 void main() {

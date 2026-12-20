@@ -150,6 +150,7 @@ class AppSpec {
     this.sheetIntroEn = '',
     this.sheetIntroAr = '',
     this.feminine = false,
+    this.shortLabels = const {},
   });
 
   final String id;
@@ -192,6 +193,13 @@ class AppSpec {
   /// The app addresses a woman: postpartum recovery and the menopause tracker.
   /// Every Arabic imperative in the shared chrome follows it.
   final bool feminine;
+
+  /// Column headings shorter than the log form's labels, keyed by field key:
+  /// `{'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض']}`. The form has a whole
+  /// row per field and can afford the long label; a table column has the width
+  /// of its widest word. It lives in the spec because the words belong to one
+  /// app, and a shared file holding them is how one app's label shipped to ten.
+  final Map<String, List<String>> shortLabels;
 
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 

@@ -14,7 +14,14 @@ ThemeData buildTheme(AppSpec spec) {
     seedColor: spec.seedColor,
     brightness: Brightness.light,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+  // The family is named and shipped rather than left to the platform: a device
+  // whose system font cannot draw Arabic shows empty boxes, and a capture can
+  // only load a family the app carries.
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: 'Almarai',
+  );
   final text = base.textTheme
       .copyWith(
         headlineSmall: base.textTheme.headlineSmall?.copyWith(

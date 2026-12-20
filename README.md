@@ -1,6 +1,6 @@
 # postpartumrecovery
 
-Twelve-week postpartum and C-section recovery program: weekly steps, bleeding and pain log, pelvic floor, mood check, and the signs that need a doctor.
+Twelve-week postpartum and C-section recovery programme: weekly steps, bleeding and pain log, pelvic floor, mood check, and the signs that need a doctor.
 
 - Package: `com.roidnet.postpartumrecovery`
 - Name: Postpartum Recovery Plan / خطة التعافي بعد الولادة

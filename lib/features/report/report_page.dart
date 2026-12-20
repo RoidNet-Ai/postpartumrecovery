@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:clock/clock.dart';
 
 import '../../core/l10n/arabic.dart';
 import '../../core/l10n/digits.dart';
@@ -17,12 +18,6 @@ import '../../data/app_spec.dart';
 class ReportPage extends StatelessWidget {
   const ReportPage({super.key, required this.state});
   final AppState state;
-
-  /// Column headings shorter than the log form's labels. The form has a whole
-  /// row per field; a column has the width of its widest word.
-  static const _short = <String, List<String>>{
-    'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض'],
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -44,15 +39,22 @@ class ReportPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     lang == 'ar'
-                        ? 'أُعدّ في ${readableDate(DateTime.now(), lang)}'
-                        : 'Prepared ${readableDate(DateTime.now(), lang)}',
+                        ? 'أُعدّ في ${readableDate(clock.now(), lang)}'
+                        : 'Prepared ${readableDate(clock.now(), lang)}',
                     style: theme.textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _span(lang),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                  // The count line is drawn only when there is something to
+                  // count. "0 entries" above an empty record is a number over
+                  // nothing: it reads as data, and it tells a person their
+                  // report is broken before they have logged a single day. The
+                  // card below says what is missing and how to fill it.
+                  if (entries.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _span(lang),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -71,7 +73,7 @@ class ReportPage extends StatelessWidget {
               ),
             )
           else
-            RecordTable(entries: entries, lang: lang, shortLabels: _short),
+            RecordTable(entries: entries, lang: lang, shortLabels: spec.shortLabels),
           const SizedBox(height: 12),
           Text(spec.disclaimer(lang), style: theme.textTheme.bodySmall),
           if (entries.isNotEmpty) ...[
@@ -123,10 +125,10 @@ class ReportPage extends StatelessWidget {
     return <String>[
       spec.name(lang),
       spec.reportTitle(lang),
-      '${t('sheet_prepared', lang)}: ${readableDate(DateTime.now(), lang)}',
+      '${t('sheet_prepared', lang)}: ${readableDate(clock.now(), lang)}',
       _span(lang),
       '',
-      ...recordTableLines(entries, lang, shortLabels: _short),
+      ...recordTableLines(entries, lang, shortLabels: spec.shortLabels),
       '',
       spec.disclaimer(lang),
       'RoidNet · roidnet.com',

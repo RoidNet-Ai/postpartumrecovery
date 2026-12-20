@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:clock/clock.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/monetize/ad_banner.dart';
@@ -305,9 +306,9 @@ class _WeekCard extends StatelessWidget {
                   onPressed: () async {
                     final picked = await showDatePicker(
                       context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now().subtract(const Duration(days: 400)),
-                      lastDate: DateTime.now(),
+                      initialDate: clock.now(),
+                      firstDate: clock.now().subtract(const Duration(days: 400)),
+                      lastDate: clock.now(),
                     );
                     if (picked != null) {
                       await state.setDateFlag('programme_start', picked);
@@ -321,7 +322,7 @@ class _WeekCard extends StatelessWidget {
         ),
       );
     }
-    final days = DateTime.now().difference(start).inDays;
+    final days = clock.now().difference(start).inDays;
     final weekIndex = (days ~/ 7).clamp(0, spec.weeks.length - 1);
     final week = spec.weeks[weekIndex];
     var nextIndex = 0;
@@ -346,7 +347,7 @@ class _WeekCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${lang == 'ar' ? 'الأسبوع' : 'Week'} ${lat(weekIndex + 1)} · ${week.title(lang)}',
+                    _weekHeading(lang, weekIndex, week.title(lang)),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -380,4 +381,15 @@ class _WeekCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The week card's heading. A spec that already titles its week "Week 2:
+/// feeding rhythm" gets no second "Week 2 \u00b7" in front of it: the card read
+/// "Week 2 \u00b7 Week 2: feeding rhythm", which nobody sees in the code and
+/// everybody sees in a store frame.
+String _weekHeading(String lang, int index, String title) {
+  final label = lang == 'ar' ? '\u0627\u0644\u0623\u0633\u0628\u0648\u0639' : 'Week';
+  final numbered = '$label ${lat(index + 1)}';
+  if (title.startsWith(numbered)) return title;
+  return '$numbered \u00b7 $title';
 }

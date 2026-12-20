@@ -48,6 +48,11 @@ void main() {
   });
 
   test('the store page copy has both languages in one file', () {
+    // The kit is not an app: it carries no docs/ and no store page. A generated
+    // app does, and there this test still has to find one.
+    if (File('pubspec.yaml').readAsStringSync().contains('name: health_kit')) {
+      return;
+    }
     // Resolved from the working directory and then its parents, so a tree that
     // runs the tests from a subdirectory still finds the file it committed.
     File? file;
