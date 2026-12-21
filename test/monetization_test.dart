@@ -80,7 +80,7 @@ void main() {
   });
 
   test('a paid person stays unlocked with no store and no network', () async {
-    SharedPreferences.setMockInitialValues({'pro_entitlement': true});
+    SharedPreferences.setMockInitialValues({Billing.entitlementCacheKey: true});
     await Billing.start();
     expect(Billing.isPro.value, isTrue,
         reason: 'the cached entitlement is the answer when the store is absent');

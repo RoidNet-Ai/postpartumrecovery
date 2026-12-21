@@ -12,7 +12,12 @@ import 'iap_config.dart';
 class Billing {
   Billing._();
 
-  static const String _cacheKey = 'pro_entitlement';
+  /// The key the cached answer lives under.
+  ///
+  /// Public because the capture harness seeds the entitlement through it: a
+  /// second copy of this string in a harness is a copy that drifts, and the
+  /// frame it seeds would then be the free app again without anything failing.
+  static const String entitlementCacheKey = 'pro_entitlement';
 
   static final ValueNotifier<bool> isPro = ValueNotifier<bool>(false);
   static bool configured = false;
@@ -22,7 +27,7 @@ class Billing {
   /// before the network is touched, and a failure keeps the cached answer.
   static Future<void> start() async {
     final prefs = await SharedPreferences.getInstance();
-    isPro.value = prefs.getBool(_cacheKey) ?? false;
+    isPro.value = prefs.getBool(entitlementCacheKey) ?? false;
     configured = IapConfig.isConfigured;
     if (!configured) {
       debugPrint('Billing: unconfigured, free app runs, Pro stays locked');
@@ -43,7 +48,7 @@ class Billing {
     final active =
         info.entitlements.all[IapConfig.entitlementId]?.isActive ?? false;
     isPro.value = active;
-    await prefs.setBool(_cacheKey, active);
+    await prefs.setBool(entitlementCacheKey, active);
   }
 
   /// Test hook: renders the paywall without a store.

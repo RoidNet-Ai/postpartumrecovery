@@ -1,20 +1,12 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
-import 'core/monetize/ads_init.dart';
-import 'core/monetize/billing.dart';
-import 'core/state/app_state.dart';
+import 'core/startup.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final state = AppState();
-  await state.load();
-  // Neither is awaited: the first frame does not wait on a store or an ad
-  // request, and both fail closed. No ids configured means no ads and no
-  // purchase button, with every screen working.
-  unawaited(Billing.start());
-  unawaited(AdsInit.start());
-  runApp(AppRoot(state: state));
+  // The whole startup path is one call, so the capture harness can run the same
+  // one. A second copy of it beside main() is how a frame came to be a picture
+  // of the widget defaults instead of the app.
+  final app = await Startup.run();
+  runApp(AppRoot(state: app.state));
 }

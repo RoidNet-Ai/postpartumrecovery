@@ -7,9 +7,19 @@ import 'core/theme/app_theme.dart';
 import 'features/home/home_page.dart';
 
 class AppRoot extends StatelessWidget {
-  const AppRoot({super.key, required this.state});
+  const AppRoot({super.key, required this.state, this.page});
 
   final AppState state;
+
+  /// One screen rendered inside the app's own shell instead of the home page.
+  ///
+  /// The capture harness shoots a screen at a time, and a screen shot inside a
+  /// MaterialApp the harness built is a picture of the harness's copy of the
+  /// shell - its own theme, its own locale, its own Directionality - which is
+  /// the same drift as a startup path copied by hand, one layer down. This is
+  /// the app's shell with a different child, and the first-run gate still
+  /// applies, because that is how a person meets the app the first time.
+  final Widget Function(AppState state)? page;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +47,7 @@ class AppRoot extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: _FirstRunGate(state: state),
+          home: _FirstRunGate(state: state, page: page),
         );
       },
     );
@@ -45,8 +55,9 @@ class AppRoot extends StatelessWidget {
 }
 
 class _FirstRunGate extends StatefulWidget {
-  const _FirstRunGate({required this.state});
+  const _FirstRunGate({required this.state, this.page});
   final AppState state;
+  final Widget Function(AppState state)? page;
 
   @override
   State<_FirstRunGate> createState() => _FirstRunGateState();
@@ -81,5 +92,6 @@ class _FirstRunGateState extends State<_FirstRunGate> {
   }
 
   @override
-  Widget build(BuildContext context) => HomePage(state: widget.state);
+  Widget build(BuildContext context) =>
+      widget.page?.call(widget.state) ?? HomePage(state: widget.state);
 }

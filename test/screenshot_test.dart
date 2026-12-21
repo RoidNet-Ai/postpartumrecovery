@@ -1,6 +1,12 @@
 // Store screenshot generator for the health lineage.
 //
-//   STORE_SHOTS=1 flutter test test/screenshot_test.dart --update-goldens
+//   flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
+//
+// The flag is a compile-time define, not an environment variable: a harness
+// gated on the environment while the job passes a define runs nothing and exits
+// green, which is how a set can be a day old and the job still say it made one.
+// STORE_SHOTS=1 in the environment is still accepted, because the jobs that
+// predate this line pass it, and a flag nobody reads is not a flag.
 //
 // Frames land in test/screenshots/<lang>/<nn_name>.png at 1170x2532 - 390x844
 // dp at 3x, the iPhone 6.1-inch class - and a manifest is written beside them
@@ -18,7 +24,13 @@
 //   * a seed is a state a user could be in, written through the app's own store
 //     and read back off the app's own state before anything is captured;
 //   * a set of frames is one run, not merely one tree, so the manifest names
-//     the run every frame in the folder belongs to.
+//     the run every frame in the folder belongs to;
+//   * a frame is the app's startup, not a widget's default: the state it renders
+//     comes from Startup.run(), the same path main() takes, and a capture taken
+//     without it fails by name rather than being recorded. A harness that pumps
+//     a screen beside the startup path photographs whatever the defaults are - a
+//     paywall, an onboarding overlay, an empty list - and that picture passes and
+//     matches itself forever.
 
 import 'dart:convert';
 import 'dart:io';
@@ -28,8 +40,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postpartumrecovery/app.dart';
 import 'package:postpartumrecovery/core/l10n/strings.dart';
+import 'package:postpartumrecovery/core/monetize/ads_init.dart';
+import 'package:postpartumrecovery/core/monetize/billing.dart';
+import 'package:postpartumrecovery/core/startup.dart';
 import 'package:postpartumrecovery/core/state/app_state.dart';
-import 'package:postpartumrecovery/core/theme/app_theme.dart';
 import 'package:postpartumrecovery/data/app_spec.dart';
 import 'package:postpartumrecovery/features/clinic/clinic_sheet_page.dart';
 import 'package:postpartumrecovery/features/foods/foods_page.dart';
@@ -77,9 +91,9 @@ Future<void> loadFonts() async {
   await almarai.load();
 
   // A missing icon font is fatal, not skipped. A capture that quietly draws
-  // every icon as an empty box still passes, and then the set it uploads is
-  // boxes all the way to the store. The path comes from the SDK that is running
-  // the test, never from one machine's /tmp.
+  // every icon as an empty box still passes, and the set it uploads is boxes all
+  // the way to the store. The path comes from the SDK that is running the test,
+  // never from one machine's /tmp.
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons = root == null || root.isEmpty
       ? null
@@ -108,26 +122,16 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-/// The app's own theme, the app's own locale, and the same Directionality the
-/// app itself installs, so a page rendered alone looks like the page in the app.
-Widget host(Widget child, String lang) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(spec),
-    locale: Locale(lang),
-    supportedLocales: const [Locale('en'), Locale('ar')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    builder: (context, inner) => Directionality(
-      textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-      child: inner ?? const SizedBox.shrink(),
-    ),
-    home: child,
-  );
-}
-
-Future<void> pumpScreen(WidgetTester tester, Widget child, String lang) async {
+/// One screen inside the app's own root.
+///
+/// Not a MaterialApp built here: a copy of the shell is a copy that drifts, and
+/// the theme, the locale (read from the state the startup loaded, not from the
+/// loop variable) and the Directionality are the app's own because AppRoot
+/// builds them. The first-run gate comes with it, so a seed that says the app is
+/// not onboarded is captured with the disclaimer a person would meet.
+Future<void> pumpScreen(WidgetTester tester, AppState state, Widget child) async {
   phoneSurface(tester);
-  await tester.pumpWidget(host(child, lang));
+  await tester.pumpWidget(AppRoot(state: state, page: (_) => child));
   await settle(tester);
 }
 
@@ -166,14 +170,18 @@ Object? seedValue(LogField field, int index) {
   }
 }
 
-/// Writes the seed through the app's own keys and returns the state the app
-/// itself builds from them.
+/// Writes the seed through the app's own keys, runs the app's own startup, and
+/// returns what the startup established.
+///
+/// The state is not built here. It is what Startup.run() returns, which is the
+/// same call main() makes, so the entitlement, the ads state, the language and
+/// the record are the app's own answers rather than this file's copies of them.
 ///
 /// The store is seeded once per process and then re-written between languages:
 /// SharedPreferences hands back the first mock it was given for the life of the
 /// process, so a second setMockInitialValues in the same file is silently
 /// ignored and the second language renders the first language's seed.
-Future<AppState> seededState(
+Future<Startup> seededStartup(
   SharedPreferences prefs,
   String lang, {
   int days = kSeedDays,
@@ -197,9 +205,14 @@ Future<AppState> seededState(
   await prefs.setString('entries', jsonEncode(entries));
   await prefs.setStringList('steps', <String>['w0s0', 'w0s1', 'w0s2']);
   await prefs.setString('flags', jsonEncode({'programme_start': start.toIso8601String()}));
+  // The entitlement a paid person's store holds, written under the key the app
+  // reads and read back through Billing.start() below. Not Billing.debugSetPro:
+  // a frame has to come out of the app's own path, and a debug hook that sets the
+  // flag the gate reads would prove the gate works and nothing about the startup.
+  await prefs.setBool(Billing.entitlementCacheKey, true);
 
-  final state = AppState();
-  await state.load();
+  final app = await Startup.run(awaitServices: true);
+  final state = app.state;
 
   // Read the seed back off the app's own state. A seed that cannot be read back
   // is a guess about the layout, and the frame it produces shows a record
@@ -226,7 +239,25 @@ Future<AppState> seededState(
   }
   expect(state.showExample, isFalse,
       reason: 'the seed must be a record, not the first-run example');
-  return state;
+  // The paid state is read back the same way as the record: through the app's
+  // own startup, not through the value this file wrote. A frame of the Pro
+  // screen that renders the lock is a picture of the free app, and it is the
+  // one defect in this file that no assertion on the picture could catch.
+  expect(Billing.isPro.value, isTrue,
+      reason: 'the seeded Pro entitlement did not reach Billing through the '
+          'startup path, so every Pro screen would be captured locked');
+  expect(AdsInit.state, AdsState.unconfigured,
+      reason: 'a capture build runs with ads off by design; the startup path '
+          'reports unconfigured rather than a ready banner');
+  // A day the app could have logged: not after the instant the frames are shot
+  // at. A seed that logs tomorrow is a state no person could be in, and the
+  // frame it produces says the app records days before they happen - the same
+  // defect as an exam result with no answers behind it.
+  for (final entry in state.entries) {
+    expect(entry.date.isAfter(kShotAt), isFalse,
+        reason: 'the seed logs ${entry.date} after the shot instant $kShotAt');
+  }
+  return app;
 }
 
 /// Fill the add-entry form the way a person fills it, and read every value back
@@ -332,6 +363,7 @@ String _generatedFrom() {
 void writeManifest({
   required List<String> framePaths,
   required int days,
+  required Startup app,
 }) {
   final dir = Directory('test/screenshots')..createSync(recursive: true);
   final manifest = {
@@ -348,6 +380,16 @@ void writeManifest({
       'fields': [for (final field in spec.logFields) field.key],
       'example': false,
     },
+    // What the frames were rendered in, so the set says it out loud: the state
+    // came from the app's startup path, with the services settled. A reader who
+    // finds a locked screen in a set can tell from this whether the harness ran
+    // the app or a widget.
+    'startup': {
+      'path': 'Startup.run',
+      'services_awaited': app.servicesRan,
+      'pro': Billing.isPro.value,
+      'ads': AdsInit.state.name,
+    },
     'engine': _generatedFrom(),
     'app_commit': Platform.environment['GITHUB_SHA'] ?? 'local',
   };
@@ -357,8 +399,23 @@ void writeManifest({
 
 // -------------------------------------------------------------------- main ---
 
+/// Whether this run was asked to render a set. The define is what the job
+/// passes and what the header documents; the environment variable is the older
+/// spelling and is still honoured.
+const bool kCaptureMode = bool.fromEnvironment('CAPTURE_MODE');
+bool get captureRequested =>
+    kCaptureMode || Platform.environment['STORE_SHOTS'] == '1';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // A skipped run and a run that produced nothing must not look the same in the
+  // log: the job that shipped one language for a day was green and silent.
+  if (!captureRequested) {
+    // ignore: avoid_print
+    print('SHOTS skipped: no capture requested '
+        '(--dart-define=CAPTURE_MODE=true). Nothing was rendered.');
+  }
 
   testWidgets('generate the store screenshot set', (tester) async {
     final written = <String>[];
@@ -372,19 +429,31 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
 
+      // The startup of the last language is the one the manifest records; both
+      // are the same path and the same services, and the last is the one the
+      // final frame was drawn from.
+      late Startup app;
+
       for (final lang in kLanguages) {
-        final state = await seededState(prefs, lang);
+        app = await seededStartup(prefs, lang);
+        final state = app.state;
 
         for (final frame in framesFor(lang)) {
+          final screen = '${frame.name} ($lang)';
+          // The guard, before anything is drawn: this frame's state has to be
+          // the state the app's startup produced. A capture that skipped the
+          // startup throws here, naming the screen, instead of writing a frame
+          // of the widget defaults that would then match itself forever.
+          Startup.requireFor(state, screen: screen);
           if (frame.name == '01_home') {
             await pumpApp(tester, state);
           } else {
-            await pumpScreen(tester, frame.builder(state), lang);
+            await pumpScreen(tester, state, frame.builder(state));
             if (frame.name == '02_log') await fillLogForm(tester, lang);
           }
           // The screen has to be the screen before the picture is evidence.
           expect(find.text(frame.anchor(lang)), findsWidgets,
-              reason: '${frame.name} ($lang) does not show "${frame.anchor(lang)}"');
+              reason: '$screen does not show "${frame.anchor(lang)}"');
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile('screenshots/$lang/${frame.name}.png'),
@@ -394,9 +463,9 @@ void main() {
       }
 
       // The set is a function of the seed only if nothing the harness did
-      // changed the store on the way to the frames. This assertion is the test
-      // that bites: a two-run diff does not, because a deterministic tap
-      // sequence produces the same wrong picture twice.
+      // changed the store on the way to the frames. This is the assertion that
+      // bites; a two-run diff does not, because a deterministic tap sequence
+      // produces the same wrong picture twice.
       final storedEntries = jsonDecode(prefs.getString('entries')!) as List<dynamic>;
       expect(storedEntries.length, kSeedDays,
           reason: 'the capture changed the record, so the frames show the taps '
@@ -404,7 +473,7 @@ void main() {
       expect(prefs.getStringList('steps')!.length, 3,
           reason: 'the capture changed the programme steps');
 
-      writeManifest(framePaths: written, days: kSeedDays);
+      writeManifest(framePaths: written, days: kSeedDays, app: app);
 
       // Printed so a stale set is caught by reading the log: the numbers a
       // frame shows have to match the record behind it.
@@ -413,5 +482,5 @@ void main() {
           'languages=${kLanguages.join(',')} days=$kSeedDays '
           'fields=${spec.logFields.map((f) => f.key).join(',')}');
     });
-  }, skip: Platform.environment['STORE_SHOTS'] != '1');
+  }, skip: !captureRequested);
 }
