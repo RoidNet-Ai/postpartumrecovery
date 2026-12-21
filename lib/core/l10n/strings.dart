@@ -93,6 +93,10 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'pro_open': {'en': 'See what Pro adds', 'ar': 'اعرف ما تضيفه برو'},
   'pro_active': {'en': 'Pro is on', 'ar': 'برو مفعّلة'},
+  'pro_active_body': {
+    'en': 'No ads, and the appointment sheet is open.',
+    'ar': 'بلا إعلانات، وورقة الموعد مفتوحة.'
+  },
   'pro_restore': {'en': 'Restore a purchase', 'ar': 'استعادة عملية شراء'},
   'pro_unavailable': {
     'en': 'Buying is not available in this build yet. Everything you have logged still works, and nothing is charged.',
@@ -120,6 +124,10 @@ const Map<String, Map<String, String>> uiStrings = {
   'ads_note': {
     'en': 'The free version shows one banner ad. It is non-personalised: no profile, no tracking, and nothing you log is sent with it.',
     'ar': 'النسخة المجانية تعرض إعلاناً واحداً أسفل الشاشة. وهو غير مخصص: بلا ملف تعريفي وبلا تتبع، ولا يُرسل معه أي شيء تسجله.'
+  },
+  'pro_ads_note': {
+    'en': 'Pro is on, so the app shows no ads. Nothing you log is sent anywhere.',
+    'ar': 'برو مفعّلة، فلا إعلانات في التطبيق. ولا يُرسل أي شيء تسجله إلى أي جهة.'
   },
 };
 

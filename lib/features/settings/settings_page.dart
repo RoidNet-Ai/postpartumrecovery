@@ -28,8 +28,12 @@ class SettingsPage extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.workspace_premium_outlined),
                     title: Text(pro ? t('pro_active', lang) : t('pro_title', lang)),
+                    // Both states name the sheet the same way: the spec's
+                    // headline ("one page for the postnatal check") sat four
+                    // lines above a row called "Appointment sheet", and one
+                    // feature under two names reads as two features.
                     subtitle: Text(
-                        pro ? spec.proHeadline(lang) : t('pro_body', lang)),
+                        pro ? t('pro_active_body', lang) : t('pro_body', lang)),
                     trailing: pro
                         ? const Icon(Icons.check_circle_outline)
                         : const Icon(Icons.chevron_right),
@@ -113,9 +117,14 @@ class SettingsPage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 6),
-          Text(t('ads_note', lang),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall),
+          // A paid person is not shown the free version's ads note.
+          ValueListenableBuilder<bool>(
+            valueListenable: Billing.isPro,
+            builder: (context, pro, _) => Text(
+                pro ? t('pro_ads_note', lang) : t('ads_note', lang),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
         ],
       ),
     );
