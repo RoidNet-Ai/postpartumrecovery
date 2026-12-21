@@ -61,9 +61,16 @@ class SettingsPage extends StatelessWidget {
                   title: Text(t('app_language', lang)),
                   subtitle: Text(lang == 'ar' ? t('arabic', lang) : t('english', lang)),
                   trailing: SegmentedButton<String>(
+                    // Ordered by the language being read: a fixed
+                    // English-then-Arabic list put the Arabic option second in
+                    // the Arabic UI, so an Arabic reader met the other language
+                    // first in their own direction.
                     segments: [
-                      ButtonSegment(value: 'en', label: Text(t('english', lang))),
-                      ButtonSegment(value: 'ar', label: Text(t('arabic', lang))),
+                      for (final code in (lang == 'ar' ? ['ar', 'en'] : ['en', 'ar']))
+                        ButtonSegment(
+                          value: code,
+                          label: Text(t(code == 'ar' ? 'arabic' : 'english', lang)),
+                        ),
                     ],
                     selected: {lang},
                     onSelectionChanged: (values) => state.setLocale(values.first),

@@ -92,9 +92,9 @@ const Map<String, Map<String, String>> uiStrings = {
     'ar': 'ورقة الموعد: سجلك في صفحة واحدة'
   },
   'pro_open': {'en': 'See what Pro adds', 'ar': 'اعرف ما تضيفه برو'},
-  'pro_active': {'en': 'Pro is on', 'ar': 'برو مفعّلة'},
+  'pro_active': {'en': 'Pro is on', 'ar': 'برو مفعّل'},
   'pro_active_body': {
-    'en': 'No ads, and the appointment sheet is open.',
+    'en': 'No ads, and the appointment sheet is unlocked.',
     'ar': 'بلا إعلانات، وورقة الموعد مفتوحة.'
   },
   'pro_restore': {'en': 'Restore a purchase', 'ar': 'استعادة عملية شراء'},
@@ -127,7 +127,7 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'pro_ads_note': {
     'en': 'Pro is on, so the app shows no ads. Nothing you log is sent anywhere.',
-    'ar': 'برو مفعّلة، فلا إعلانات في التطبيق. ولا يُرسل أي شيء تسجله إلى أي جهة.'
+    'ar': 'برو مفعّل، فلا إعلانات في التطبيق. ولا يُرسل أي شيء تسجله إلى أي جهة.'
   },
 };
 
