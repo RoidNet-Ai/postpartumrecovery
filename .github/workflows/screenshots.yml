@@ -53,7 +53,11 @@ jobs:
         # first run establishes the artifact, and the next commit of a set is a
         # person's decision.
         run: |
-          changed=$(git status --porcelain --untracked-files=no -- test/screenshots)
+          # The manifest is not compared: it names the run that produced the
+          # set, so it is different on every run by design. The frames are what
+          # must not move.
+          changed=$(git status --porcelain --untracked-files=no -- test/screenshots \
+                    | grep -v 'test/screenshots/manifest.json' || true)
           if [ -n "$changed" ]; then
             echo "the capture disagrees with the set committed in this repo:"
             echo "$changed"
