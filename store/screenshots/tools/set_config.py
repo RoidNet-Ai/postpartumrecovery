@@ -22,7 +22,7 @@ APP = {
     "palette": dict(primary="#7A5C9E", paper="#F7F8FA", accent="#5E4579", ink="#191420"),
     "motif": "checklist",
     "captures_dir": "store/captures",
-    "captures_commit": "d4b79d8",
+    "captures_commit": "9f0895d",
 }
 
 # capture, offset, caption en, caption ar
