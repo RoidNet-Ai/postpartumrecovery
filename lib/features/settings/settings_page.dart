@@ -53,16 +53,40 @@ class SettingsPage extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                ListTile(
-                  title: Text(t('app_language', lang)),
-                  subtitle: Text(lang == 'ar' ? t('arabic', lang) : t('english', lang)),
-                  trailing: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(value: 'en', label: Text(t('english', lang))),
-                      ButtonSegment(value: 'ar', label: Text(t('arabic', lang))),
+                // The language control is not a trailing. A two-segment
+                // control with «العربية» in it takes the whole tile width at
+                // 320, 360 and 390 dp, which leaves the title and subtitle no
+                // room and makes ListTile report "Trailing widget consumes the
+                // entire tile width". It gets its own row under the label
+                // instead, at the full width of the card, where a long word in
+                // either language has room to be read.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t('app_language', lang),
+                          style: Theme.of(context).textTheme.titleMedium),
+                      // No subtitle naming the current language: the selected
+                      // segment below already says which one is on, and
+                      // printing it again over the control is the same word
+                      // twice in a row.
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<String>(
+                          segments: [
+                            ButtonSegment(
+                                value: 'en', label: Text(t('english', lang))),
+                            ButtonSegment(
+                                value: 'ar', label: Text(t('arabic', lang))),
+                          ],
+                          selected: {lang},
+                          onSelectionChanged: (values) =>
+                              state.setLocale(values.first),
+                        ),
+                      ),
                     ],
-                    selected: {lang},
-                    onSelectionChanged: (values) => state.setLocale(values.first),
                   ),
                 ),
                 ListTile(
