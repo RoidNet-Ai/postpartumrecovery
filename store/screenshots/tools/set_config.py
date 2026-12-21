@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+"""The Postpartum Recovery Plan store set, frame by frame.
+
+Every frame is a real capture from store/captures: the app's own screenshot test
+wrote them, and captures_commit names the head they were written at. Nothing here
+draws an app screen, and a missing capture stops the build.
+
+The captures came from test/screenshots, where the screenshot test writes them at
+1170x2532. They are copied in unchanged: the test's folder is a fixture folder and
+is never uploaded, so the same bytes live here as captures, which are the thing a
+frame is cut from.
+
+Three frames per store per language. The settings screen is not one of them - a
+language picker says nothing a person deciding whether to install this app needs -
+and the home card prints the app name directly under a header that already prints
+it.
+"""
+
+APP = {
+    "name_en": "Postpartum Recovery Plan",
+    "name_ar": "خطة التعافي بعد الولادة",
+    "palette": dict(primary="#7A5C9E", paper="#F7F8FA", accent="#5E4579", ink="#191420"),
+    "motif": "checklist",
+    "captures_dir": "store/captures",
+    "captures_commit": "d4b79d8",
+}
+
+# capture, offset, caption en, caption ar
+APPLE = [
+    ("log", 0, "Bleeding and pain, logged in seconds",
+               "النزيف والألم، مسجلان في ثوانٍ"),
+    ("report", 0, "Your week in averages, not in guesswork",
+                  "أسبوعك في متوسطات، لا في تخمين"),
+    ("guide", 0, "The signs that need a doctor, spelled out",
+                 "العلامات التي تستدعي الطبيب، موضحة"),
+]
+
+PLAY = APPLE[:]
+
+SEARCH = {
+    "capture": "report",
+    "claim_en": "Twelve weeks, one step at a time",
+    "claim_ar": "اثنا عشر أسبوعاً، خطوة بخطوة",
+    "phone_top": 1080,
+    "headline_size": 118,
+}
+
+FEATURE = {
+    "capture": "log",
+    "promise_en": "Weekly steps, a bleeding and pain log, pelvic floor and mood checks",
+    "promise_ar": "خطوات أسبوعية، سجل نزيف وألم، وتمارين قاع الحوض والمزاج",
+}
