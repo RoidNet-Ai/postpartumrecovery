@@ -35,13 +35,33 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
-        # --update-goldens is not optional here. The capture compares the frames
-        # it draws against the set in the repo, so a run without it fails on the
-        # committed set and looks exactly like a real defect. The set is the
-        # deliverable; the comparison is the check that it did not drift.
+        # CAPTURE_MODE has to be a --dart-define: bool.fromEnvironment reads a
+        # compile-time define, and an environment variable of the same name does
+        # nothing at all. STORE_SHOTS is set too because the harness accepts it
+        # and an older job may still pass only that; the harness prints one line
+        # either way, so a skipped run cannot pass for a run that drew nothing.
         run: flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
       - name: Check the set is one run of the right size
         run: python3 store/screenshots/tools/capture_check.py test/screenshots
+      - name: The set must not have drifted from the frames in this repo
+        # --update-goldens is what lets a repo with no set yet produce one on its
+        # first push. It also means the render overwrites a committed frame
+        # without saying so, so this is the step that makes a committed frame a
+        # golden: a frame this run changed is a frame the app moved under, and
+        # the run fails naming it instead of uploading a new truth with a green
+        # tick. A repo with no committed frames passes here and says so - the
+        # first run establishes the artifact, and the next commit of a set is a
+        # person's decision.
+        run: |
+          changed=$(git status --porcelain --untracked-files=no -- test/screenshots)
+          if [ -n "$changed" ]; then
+            echo "the capture disagrees with the set committed in this repo:"
+            echo "$changed"
+            echo "If the app really moved, commit the new frames in a commit that says why."
+            exit 1
+          fi
+          tracked=$(git ls-files -- test/screenshots | wc -l)
+          echo "the rendered set matches the $tracked frames committed in this repo"
       - uses: actions/upload-artifact@v4
         with:
           name: store-screenshots

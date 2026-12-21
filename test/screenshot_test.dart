@@ -1,6 +1,12 @@
 // Store screenshot generator for the health lineage.
 //
-//   STORE_SHOTS=1 flutter test test/screenshot_test.dart --update-goldens
+//   flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
+//
+// The flag is a compile-time define, not an environment variable: a harness
+// gated on the environment while the job passes a define runs nothing and exits
+// green, which is how a set can be a day old and the job still say it made one.
+// STORE_SHOTS=1 in the environment is still accepted, because the jobs that
+// predate this line pass it, and a flag nobody reads is not a flag.
 //
 // Frames land in test/screenshots/<lang>/<nn_name>.png at 1170x2532 - 390x844
 // dp at 3x, the iPhone 6.1-inch class - and a manifest is written beside them
@@ -77,9 +83,9 @@ Future<void> loadFonts() async {
   await almarai.load();
 
   // A missing icon font is fatal, not skipped. A capture that quietly draws
-  // every icon as an empty box still passes, and then the set it uploads is
-  // boxes all the way to the store. The path comes from the SDK that is running
-  // the test, never from one machine's /tmp.
+  // every icon as an empty box still passes, and the set it uploads is boxes all
+  // the way to the store. The path comes from the SDK that is running the test,
+  // never from one machine's /tmp.
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons = root == null || root.isEmpty
       ? null
@@ -357,8 +363,23 @@ void writeManifest({
 
 // -------------------------------------------------------------------- main ---
 
+/// Whether this run was asked to render a set. The define is what the job
+/// passes and what the header documents; the environment variable is the older
+/// spelling and is still honoured.
+const bool kCaptureMode = bool.fromEnvironment('CAPTURE_MODE');
+bool get captureRequested =>
+    kCaptureMode || Platform.environment['STORE_SHOTS'] == '1';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // A skipped run and a run that produced nothing must not look the same in the
+  // log: the job that shipped one language for a day was green and silent.
+  if (!captureRequested) {
+    // ignore: avoid_print
+    print('SHOTS skipped: no capture requested '
+        '(--dart-define=CAPTURE_MODE=true). Nothing was rendered.');
+  }
 
   testWidgets('generate the store screenshot set', (tester) async {
     final written = <String>[];
@@ -394,9 +415,9 @@ void main() {
       }
 
       // The set is a function of the seed only if nothing the harness did
-      // changed the store on the way to the frames. This assertion is the test
-      // that bites: a two-run diff does not, because a deterministic tap
-      // sequence produces the same wrong picture twice.
+      // changed the store on the way to the frames. This is the assertion that
+      // bites; a two-run diff does not, because a deterministic tap sequence
+      // produces the same wrong picture twice.
       final storedEntries = jsonDecode(prefs.getString('entries')!) as List<dynamic>;
       expect(storedEntries.length, kSeedDays,
           reason: 'the capture changed the record, so the frames show the taps '
@@ -413,5 +434,5 @@ void main() {
           'languages=${kLanguages.join(',')} days=$kSeedDays '
           'fields=${spec.logFields.map((f) => f.key).join(',')}');
     });
-  }, skip: Platform.environment['STORE_SHOTS'] != '1');
+  }, skip: !captureRequested);
 }
