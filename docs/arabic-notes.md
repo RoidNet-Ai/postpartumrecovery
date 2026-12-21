@@ -4,7 +4,7 @@ Read this before adding or changing an Arabic string in this app.
 
 ## What an audit found (21 December 2026)
 
-Strings changed: 21, all Arabic. 18 defects and 3 polish. The app had no
+Strings changed: 20, all Arabic. 20 defects, no polish. The app had no
 glossary before this pass and no read of its pairs at all.
 
 ## Who the reader is
