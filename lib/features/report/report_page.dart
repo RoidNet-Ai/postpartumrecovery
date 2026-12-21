@@ -25,7 +25,7 @@ class ReportPage extends StatelessWidget {
     final theme = Theme.of(context);
     final entries = state.entries;
     return Scaffold(
-      appBar: AppBar(title: Text(spec.reportTitle(lang))),
+      appBar: AppBar(title: Text(spec.reportTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [

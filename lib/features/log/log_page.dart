@@ -60,7 +60,7 @@ class _LogPageState extends State<LogPage> {
     final lang = widget.state.lang;
     final entries = widget.state.entries;
     return Scaffold(
-      appBar: AppBar(title: Text(t('log', lang))),
+      appBar: AppBar(title: Text(t('log', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -109,8 +109,8 @@ class _LogPageState extends State<LogPage> {
                   // The row is a date a person reads, so it takes the app's own
                   // formatter: "18 December 2026" / "18 ديسمبر 2026", not the raw
                   // ISO string the model stores.
-                  title: Text(readableDate(entries[i].date, lang)),
-                  subtitle: Text(_describe(entries[i], lang)),
+                  title: Text(readableDate(entries[i].date, lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(_describe(entries[i], lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: TextButton(
                     onPressed: () => widget.state.removeEntry(i),
                     child: Text(t('delete', lang)),
