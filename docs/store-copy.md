@@ -72,3 +72,14 @@ Privacy policy required before upload.
     EN  Twelve weeks of recovery after birth or a caesarean: pelvic floor, mood, and the red flags that mean call today.
     AR  اثنا عشر أسبوعاً من التعافي بعد الولادة أو القيصرية: قاع الحوض، والمزاج، والعلامات التي تعني اتصل اليوم.
 
+## Links both stores require on the listing
+
+The per-app pages, not the fleet page: a listing must point at a page that
+names the app and its package. The fleet page carries the same text and the
+list of every app, and it is what the per-app page points to at the end.
+
+    EN  Privacy policy: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/postpartumrecovery/privacy/en/
+        Terms of use:   https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/postpartumrecovery/terms/en/
+
+    AR  سياسة الخصوصية: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/postpartumrecovery/privacy/ar/
+        شروط الاستخدام: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/postpartumrecovery/terms/ar/
