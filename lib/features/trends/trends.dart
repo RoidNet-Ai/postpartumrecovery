@@ -51,10 +51,10 @@ List<DayTrend> lastTrends(
     final sides = <String, List<double>>{};
     final tags = <String>[];
     for (final entry in list) {
-      final count = (entry.values[countKey] as num?)?.toDouble();
+      final count = _asNumber(entry.values[countKey]);
       if (count != null) counts.add(count);
       for (final side in sideKeys) {
-        final value = (entry.values[side] as num?)?.toDouble();
+        final value = _asNumber(entry.values[side]);
         if (value != null) sides.putIfAbsent(side, () => []).add(value);
       }
       // Both free-text boxes are read. The trigger field and the notes box
@@ -62,7 +62,7 @@ List<DayTrend> lastTrends(
       // who used the notes box got an empty ranking and concluded the app did
       // not work. One line can name more than one trigger, so they split.
       for (final source in [entry.values[tagKey], entry.note]) {
-        final raw = (source as String?) ?? '';
+        final raw = _asText(source);
         for (final part in raw.split(RegExp(r'[,;،؛]'))) {
           final tag = part.trim();
           if (tag.isNotEmpty && !tags.contains(tag)) tags.add(tag);
@@ -155,4 +155,20 @@ List<DayTrend?> seriesFor(
     for (var back = window - 1; back >= 0; back--)
       byDay[today.subtract(Duration(days: back)).toIso8601String()],
   ];
+}
+
+/// A value the log holds as a number, whatever shape it was stored in: a scale
+/// arrives as a number, but a typed answer can arrive as text, and a cast that
+/// assumes one throws on the other and takes the whole trends screen down.
+double? _asNumber(Object? v) {
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v.trim().replaceAll(',', '.'));
+  return null;
+}
+
+/// The same for a value read as text: never throws, never drops the entry.
+String _asText(Object? v) {
+  if (v == null) return '';
+  if (v is String) return v;
+  return '$v';
 }
