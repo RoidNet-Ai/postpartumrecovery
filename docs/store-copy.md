@@ -64,3 +64,11 @@ Contains ads: yes, one banner, non-personalised (no profile, no tracking).
 In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
 Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
 Privacy policy required before upload.
+
+## App Store: promotional text
+
+### Promotional text (limit 170, changeable without a new build)
+
+    EN  Twelve weeks of recovery after birth or a caesarean: pelvic floor, mood, and the red flags that mean call today.
+    AR  اثنا عشر أسبوعاً من التعافي بعد الولادة أو القيصرية: قاع الحوض، والمزاج، والعلامات التي تعني اتصل اليوم.
+
