@@ -32,7 +32,16 @@
       "kit": "lib/core/config/app_config.dart",
       "kit_match": true,
       "mode": "stamp",
-      "state": "match"
+      "state": "match",
+      "surface": {
+        "class": "AppConfig",
+        "declaring": [
+          "lib/core/config/app_config.dart"
+        ],
+        "live": [
+          "lib/core/config/app_config.dart"
+        ]
+      }
     },
     "lib/core/l10n/strings.dart": {
       "decl": "uiStrings",
@@ -165,7 +174,7 @@
   "kit": {
     "path": "health/kit",
     "repo": "RoidNet-Ai/engine",
-    "sha": "6f4dcafa56c228f75741150815bb8e5d2284aa93"
+    "sha": "6a845b20f214ce66efa820c5cbce0980adb4d503"
   },
   "params": {
     "display_name": "Postpartum Recovery Plan",
