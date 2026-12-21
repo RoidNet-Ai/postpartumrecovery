@@ -5,9 +5,9 @@
       "end": "// KITSYNC-END admob-guard",
       "expect": "4602dcfe64672ab4b206c619ada46a61",
       "kit": "fragments/admob-guard.gradle.kts",
-      "kit_match": false,
+      "kit_match": true,
       "mode": "block",
-      "state": "local"
+      "state": "match"
     },
     "android/app/src/main/AndroidManifest.xml": {
       "expect": "a64beb62b88060f3afc2a760044bed7d",
@@ -158,13 +158,14 @@
       "expect": "9c60c7078280b5215f37747a8b36c6df",
       "kit": "tools/kit_check.py",
       "kit_match": true,
-      "mode": "stamp"
+      "mode": "stamp",
+      "state": "match"
     }
   },
   "kit": {
     "path": "health/kit",
     "repo": "RoidNet-Ai/engine",
-    "sha": "053ab74ffcf151ad325e6a2601770b99abce28b7"
+    "sha": "6f4dcafa56c228f75741150815bb8e5d2284aa93"
   },
   "params": {
     "display_name": "Postpartum Recovery Plan",
