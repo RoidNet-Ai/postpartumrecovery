@@ -31,18 +31,48 @@ jobs:
         run: flutter pub get
       - name: Render the set
         env:
+          # Every gate the fleet's harnesses read, not only this lineage's. A
+          # census of 716 harness files on 2026-12-21 found seven of them:
+          # STORE_SHOTS 607, SCREENSHOTS 21, AR_SHOT 16, QA_SHOTS 4, SHOTS 2,
+          # LAYOUT_SHOTS 1, HYD_SHOT 1. A harness whose gate is not set skips
+          # silently and the job goes green with no frames, which is the defect
+          # this job exists to prevent, one layer out. Renaming seven
+          # populations of files is not worth it: the job sets all seven.
           STORE_SHOTS: '1'
+          SCREENSHOTS: '1'
+          AR_SHOT: '1'
+          QA_SHOTS: '1'
+          SHOTS: '1'
+          LAYOUT_SHOTS: '1'
+          HYD_SHOT: '1'
+          # Read as a locale list by 38 harnesses, and as a compile-time define
+          # by 13, so it goes in both places. The health harness declares its own
+          # two languages and ignores both.
+          SHOT_LANGS: 'en,ar'
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
         # CAPTURE_MODE has to be a --dart-define: bool.fromEnvironment reads a
         # compile-time define, and an environment variable of the same name does
-        # nothing at all. STORE_SHOTS is set too because the harness accepts it
-        # and an older job may still pass only that; the harness prints one line
-        # either way, so a skipped run cannot pass for a run that drew nothing.
-        run: flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
+        # nothing at all. The harness prints one line either way - what it drew,
+        # or that it was skipped - so a skipped run cannot pass for a run that
+        # drew nothing.
+        run: |
+          flutter test test/screenshot_test.dart --update-goldens             --dart-define=CAPTURE_MODE=true             --dart-define=SHOT_LANGS=en,ar             --dart-define=SHOT_LANG=en
+      - name: Find the set the harness wrote
+        id: set
+        # Not a fixed path. Most of the fleet writes build/store_shots/<lang>/,
+        # this lineage writes test/screenshots/, and a few write their own
+        # directory; the manifest is the one thing every set has, so the job
+        # asks for the directory that holds it. Zero manifests means the harness
+        # skipped or wrote outside the repo; two means one tree produced two
+        # sets, which is not a set.
+        run: |
+          dir=$(python3 store/screenshots/tools/capture_check.py --dirs)
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "the harness wrote its set to $dir"
       - name: Check the set is one run of the right size
-        run: python3 store/screenshots/tools/capture_check.py test/screenshots
+        run: python3 store/screenshots/tools/capture_check.py "${{ steps.set.outputs.dir }}"
       - name: The set must not have drifted from the frames in this repo
         # --update-goldens is what lets a repo with no set yet produce one on its
         # first push. It also means the render overwrites a committed frame
@@ -52,22 +82,23 @@ jobs:
         # tick. A repo with no committed frames passes here and says so - the
         # first run establishes the artifact, and the next commit of a set is a
         # person's decision.
+        env:
+          DIR: ${{ steps.set.outputs.dir }}
         run: |
           # The manifest is not compared: it names the run that produced the
           # set, so it is different on every run by design. The frames are what
           # must not move.
-          changed=$(git status --porcelain --untracked-files=no -- test/screenshots \
-                    | grep -v 'test/screenshots/manifest.json' || true)
+          changed=$(git status --porcelain --untracked-files=no -- "$DIR"                     | grep -v 'manifest.json' || true)
           if [ -n "$changed" ]; then
             echo "the capture disagrees with the set committed in this repo:"
             echo "$changed"
             echo "If the app really moved, commit the new frames in a commit that says why."
             exit 1
           fi
-          tracked=$(git ls-files -- test/screenshots | wc -l)
+          tracked=$(git ls-files -- "$DIR" | wc -l)
           echo "the rendered set matches the $tracked frames committed in this repo"
       - uses: actions/upload-artifact@v4
         with:
           name: store-screenshots
-          path: test/screenshots/
+          path: ${{ steps.set.outputs.dir }}/
           if-no-files-found: error
