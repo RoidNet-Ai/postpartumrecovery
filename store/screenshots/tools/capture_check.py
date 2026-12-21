@@ -8,6 +8,8 @@ of frames is shot in one run, not merely from one tree - and this is the check
 that makes it a rule rather than a habit.
 
     python3 capture_check.py test/screenshots [--canvas 1170x2532]
+    python3 capture_check.py --dirs    # print the directory that holds the manifest
+    python3 capture_check.py --find    # find that directory and check it
 
 What it refuses:
 
@@ -43,6 +45,24 @@ def parse_canvas(text):
         return None
     width, _, height = text.lower().partition('x')
     return int(width), int(height)
+
+
+# Directories a walk should not descend into: build output that is not a set,
+# and the toolchain's own caches. `build/` itself is NOT skipped - most of the
+# fleet's harnesses write build/store_shots/<lang>/, and a check that assumed
+# test/screenshots found nothing there and called a real set a missing one.
+SKIP_DIRS = {'.git', '.dart_tool', '.plugin_symlinks', 'Pods', '.gradle',
+             'node_modules', '.idea', '.vscode'}
+
+
+def find_manifests(root='.'):
+    """Every directory under root that holds a manifest.json."""
+    found = []
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        if 'manifest.json' in files:
+            found.append(os.path.normpath(base))
+    return sorted(found)
 
 
 def check(root, canvas=None):
@@ -105,6 +125,28 @@ def check(root, canvas=None):
 
 
 def main():
+    if '--dirs' in sys.argv or '--find' in sys.argv:
+        found = find_manifests('.')
+        if not found:
+            print('no manifest.json under this tree: no harness ran, or its '
+                  'output directory is outside the repo (a build must not write '
+                  'to a scratch mount such as /downloads)')
+            return 1
+        if len(found) > 1:
+            print('more than one set in this tree: %s' % ', '.join(found))
+            return 1
+        if '--dirs' in sys.argv:
+            print(found[0])
+            return 0
+        problems = check(found[0])
+        if problems:
+            print('capture set refused:')
+            for problem in problems:
+                print('  - %s' % problem)
+            return 1
+        print('capture set ok: %s' % found[0])
+        return 0
+
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     canvas = None
     for arg in sys.argv[1:]:
