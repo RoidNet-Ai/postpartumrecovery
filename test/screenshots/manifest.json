@@ -1,7 +1,7 @@
 {
   "app": "postpartumrecovery",
   "package": "com.roidnet.postpartumrecovery",
-  "run": "local-1-1797586200000",
+  "run": "50743816689-1-1797586200000",
   "shot_at": "2026-12-18T09:30:00.000Z",
   "canvas": "1170x2532",
   "pixel_ratio": 3.0,
@@ -32,6 +32,12 @@
     ],
     "example": false
   },
+  "startup": {
+    "path": "Startup.run",
+    "services_awaited": true,
+    "pro": true,
+    "ads": "unconfigured"
+  },
   "engine": "0845a82+dirty",
-  "app_commit": "local"
+  "app_commit": "b3760d5b2cd47a92fd869025748732334fc61c5d"
 }
