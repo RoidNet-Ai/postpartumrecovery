@@ -6,6 +6,7 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+<!-- KITSYNC-BEGIN plist-identity -->
 	<key>CFBundleDisplayName</key>
 	<string>Postpartum Recovery Plan</string>
 	<key>CFBundleExecutable</key>
@@ -16,6 +17,7 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>Postpartum Recovery Plan</string>
+<!-- KITSYNC-END plist-identity -->
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

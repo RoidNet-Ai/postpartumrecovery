@@ -1,0 +1,178 @@
+{
+  "files": {
+    "android/app/build.gradle.kts": {
+      "begin": "// KITSYNC-BEGIN admob-guard",
+      "end": "// KITSYNC-END admob-guard",
+      "expect": "4602dcfe64672ab4b206c619ada46a61",
+      "kit": "fragments/admob-guard.gradle.kts",
+      "kit_match": false,
+      "mode": "block",
+      "state": "local"
+    },
+    "android/app/src/main/AndroidManifest.xml": {
+      "expect": "a64beb62b88060f3afc2a760044bed7d",
+      "group": "identity",
+      "kit": "templates/AndroidManifest.xml",
+      "kit_match": true,
+      "mode": "stamp",
+      "state": "match"
+    },
+    "ios/Runner/Info.plist": {
+      "begin": "<!-- KITSYNC-BEGIN plist-identity -->",
+      "end": "<!-- KITSYNC-END plist-identity -->",
+      "expect": "228b96ff2629efc052bac9d4fd4fa771",
+      "kit": "fragments/plist-identity.xml",
+      "kit_match": false,
+      "mode": "block",
+      "state": "local"
+    },
+    "lib/core/config/app_config.dart": {
+      "expect": "9810d4f6e79514ff2d15999449053147",
+      "group": "identity",
+      "kit": "lib/core/config/app_config.dart",
+      "kit_match": true,
+      "mode": "stamp",
+      "state": "match"
+    },
+    "lib/core/l10n/strings.dart": {
+      "decl": "uiStrings",
+      "keys": {
+        "about": "f64139793014fa4913157bd27f1680b0",
+        "add_entry": "10a868a5a0e877e526d93745ee6d541b",
+        "ads_note": "ff475714a29f72f6fce329140c49a893",
+        "app_language": "bed1fa302deabdf732d9f506526255d3",
+        "arabic": "188bac9fc58a47f580f699c14b603bc2",
+        "average": "c1e902ec85092329b5063f299c292c4c",
+        "cancel": "b76eb639bf48b55eabc642d2e71b9618",
+        "completed": "ef13a1d42c45b8c0b5c7eafa8b4b29a0",
+        "contact": "25f314a9ce3f780c40d2819759722c34",
+        "day_n": "33a252e2bda7e63281c11ae0d23267bd",
+        "delete": "55d7eb8da71b5b3ef90c892aae16a7d8",
+        "disclaimer": "0e74d3de417096a5f5b7a893832cc546",
+        "done": "26c365310366cc48c7f5b2a30c67069a",
+        "english": "1f8f4ed02b2f6d38dc372ffcf69e6a5a",
+        "entries": "8f785aad7ef033101ef25ab11babb454",
+        "example_body": "fc468351e010234bb34799f50eb862fb",
+        "example_clear": "89c142d361e857611a51a6e626ddb786",
+        "example_title": "5dfac1aff9d6d5c2be62fbdf8782c647",
+        "guide": "1366a0c4a2a951b6461659db99edf983",
+        "history": "7f3af39875ed24d2868ee2c7521d7d74",
+        "home": "f1f2de114ba9498b3bdc3d2c31463039",
+        "items": "a51dcfa3ba0442ae830951fd18ddffb1",
+        "log": "cba429382c42eb21e5bca0b4f450f20b",
+        "mark_done": "55d4880b602aa213fc85f6b28b6b6d41",
+        "no_entries": "e1febdcc17bf505c947ece088fe93ecc",
+        "not_now": "9f41398b1225829af823e69ba23be646",
+        "not_started": "37ca8ef935ab06371f1839bf081818bb",
+        "notes": "d17deb26138750227b8e4fa20f1251b9",
+        "nothing_found": "b46236b8346359f100530ff3387ae7d8",
+        "of_word": "4f0a3fd79a036a048f2be2d310f3d230",
+        "offline_note": "903d1d203c3d63eb8e8a667415a23c62",
+        "open_source": "7dea6e3320cd7831af765d5eee06403e",
+        "optional": "fe8fed54f65ae2c8faa35f8003fd3dcd",
+        "pick_date": "38a45b8bf78efdc473613072c73ace26",
+        "pro_active": "bf1bb877cd8974d5aa4b94c2c4d13aa7",
+        "pro_body": "4a09a1ddeb24b2f950c593b57ca87af2",
+        "pro_no_ads": "94bde600ce07d7c5a5325eff82df242d",
+        "pro_open": "409fbcf1bccc69af9ed26e00541226f5",
+        "pro_restore": "519e8b2aa217ff5b039519d7c23f13bf",
+        "pro_sheet": "ad44ff8fec98b06b19798b77c8d72974",
+        "pro_thanks": "b96b00d70265c7ac9f24d1ca397e287c",
+        "pro_title": "d5b9342cc3b33d5e9e953ec67c2c9cdd",
+        "pro_unavailable": "43c872386350fa05dc4bc95b60cf491b",
+        "programme": "2eff2bb5dd174b54ae10055fbbb9d103",
+        "quick_actions": "7a5fd21ae454f898b3723e54049d99a9",
+        "read_less": "f2632732face68b678e80348e6c0aa7c",
+        "read_more": "f5b1eefe71893874e574964bfc3369c1",
+        "red_flags": "cba11e7894991c612a6da3cc055b89cf",
+        "required": "4012f9caeac21bb0d8fbbf7850fd742f",
+        "reset": "98523df24c7ad100b498168a432741f0",
+        "reset_confirm": "4ba3d741e7f7f519a0ea2c04e4cb39ad",
+        "reset_done": "4c215edad1f91ade5bc30f422640c571",
+        "save": "1b182f17e11475ec71d6fe16dd627064",
+        "saved": "9fb12109b52e01514937ec5c463bddab",
+        "search": "bd93aa1e36d9a40d20485c27a4385cc3",
+        "settings": "bd06f9f9295cc778566d005784ef2b5f",
+        "share_report": "29e0bb0d066c60cab8aba975d69041e2",
+        "sheet_ask": "6f1b357bdf29a8c32516e97024cf235d",
+        "sheet_locked_body": "d56eb7f48847052b218c555ff154665b",
+        "sheet_locked_title": "19434957ecc8cda3960024229628c603",
+        "sheet_medicines": "f8f4120e6a0b6098b97a939db9a55772",
+        "sheet_prepared": "bc77786a1d1eee9fd7d4097b45a46ae3",
+        "sheet_record": "21d18e1a12d07ac56ce33adfe759c97d",
+        "sheet_tile_body": "a5b490869d4fa29009a00d81ad7f8f4f",
+        "sheet_title": "9c71c46e42fe3553bc8979d66cb0018a",
+        "sources": "9d133d436fe10df8bcf672980244f2b3",
+        "start_here": "595c6764dfaebd0429dc9bb2d0c6435b",
+        "stats": "1a2010e859e0d6ebd90b9b35fde10c95",
+        "step": "415b2de7af3bf10e8544aa0bcc079807",
+        "steps_word": "63b7ea1e4ce561007af14cf23c004b88",
+        "streak": "e4393257afec847d025fea84b60512b5",
+        "today": "817994b76e35cd1648f3c197b7fa67d1",
+        "understood": "3ac12c2695767058d51da62911fc6465",
+        "week_n": "bdfe71700f31d197fcccaf54ef39db56",
+        "week_of": "49a8a2fe8257cee01f71a27f25039b20",
+        "your_progress": "a3a014adad022feaf15e045694c6b8f7"
+      },
+      "kit": "lib/core/l10n/strings.dart",
+      "kit_match": false,
+      "mode": "table",
+      "state": "local"
+    },
+    "lib/core/monetize/ad_banner.dart": {
+      "decls": {
+        "AdBanner": "b4a6639b1cc67fa8a8b0fb6f3a2733d1",
+        "_AdBannerState": "b6942afd5813835faf9bfdee042f1403"
+      },
+      "group": "ads",
+      "kit": "lib/core/monetize/ad_banner.dart",
+      "kit_match": false,
+      "mode": "decl",
+      "state": "local"
+    },
+    "lib/core/monetize/ad_config.dart": {
+      "decls": {
+        "AdConfig": "0d214637104a982347a102161357a723"
+      },
+      "group": "ads",
+      "kit": "lib/core/monetize/ad_config.dart",
+      "kit_match": true,
+      "mode": "decl",
+      "state": "match"
+    },
+    "test/clock_seam_test.dart": {
+      "expect": "1b153508f0e3b291c85ae47ea8d23a6c",
+      "kit": "test/clock_seam_test.dart",
+      "kit_match": false,
+      "mode": "stamp",
+      "state": "local"
+    },
+    "test/screenshot_test.dart": {
+      "expect": "5bf31d558b3d049361561591c9237f89",
+      "kit": "test/screenshot_test.dart",
+      "kit_match": false,
+      "mode": "stamp",
+      "state": "local"
+    },
+    "tools/kit_check.py": {
+      "expect": "ba1f3a2847f8a15f21bdd2dd7415fe44",
+      "kit": "tools/kit_check.py",
+      "kit_match": true,
+      "mode": "stamp"
+    }
+  },
+  "kit": {
+    "path": "health/kit",
+    "repo": "RoidNet-Ai/engine",
+    "sha": "2b72aaeb049581c442ede9e66d4136a4ae88c494"
+  },
+  "params": {
+    "display_name": "Postpartum Recovery Plan",
+    "id": "postpartumrecovery",
+    "label_en": "Postpartum Recovery Plan",
+    "name_ar": "خطة التعافي بعد الولادة",
+    "name_en": "Postpartum Recovery Plan",
+    "package": "com.roidnet.postpartumrecovery"
+  },
+  "version": 1
+}

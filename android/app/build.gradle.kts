@@ -17,6 +17,7 @@ val hasReleaseKey = keystorePropertiesFile.exists() &&
     !keystoreProperties.getProperty("storePassword").isNullOrBlank() &&
     !keystoreProperties.getProperty("keyAlias").isNullOrBlank()
 
+// KITSYNC-BEGIN admob-guard
 // AdMob application id for the manifest placeholder. The real id arrives from
 // CI (ADMOB_APP_ID_ANDROID). When nothing supplies one, this falls back to
 // Google's test app id: a missing or empty
@@ -48,7 +49,7 @@ if (admobAppId.isEmpty()) {
 } else {
     logger.lifecycle("ADMOB: application id $admobAppId")
 }
-
+// KITSYNC-END admob-guard
 android {
     namespace = "com.roidnet.postpartumrecovery"
     compileSdk = flutter.compileSdkVersion
