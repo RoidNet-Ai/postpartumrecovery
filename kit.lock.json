@@ -155,7 +155,7 @@
       "state": "local"
     },
     "tools/kit_check.py": {
-      "expect": "ba1f3a2847f8a15f21bdd2dd7415fe44",
+      "expect": "9c60c7078280b5215f37747a8b36c6df",
       "kit": "tools/kit_check.py",
       "kit_match": true,
       "mode": "stamp"
@@ -164,7 +164,7 @@
   "kit": {
     "path": "health/kit",
     "repo": "RoidNet-Ai/engine",
-    "sha": "2b72aaeb049581c442ede9e66d4136a4ae88c494"
+    "sha": "053ab74ffcf151ad325e6a2601770b99abce28b7"
   },
   "params": {
     "display_name": "Postpartum Recovery Plan",

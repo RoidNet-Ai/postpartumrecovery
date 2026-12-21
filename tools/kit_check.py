@@ -167,8 +167,12 @@ def main(argv):
     app = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(app, PIN)
     if not os.path.exists(path):
-        print("no %s: this app is not pinned to the kit" % PIN)
-        return 0
+        # A guard that passes when it is not configured is not a guard: an app
+        # with no pin would go green forever and nobody would notice the check
+        # had never run. Exit 2 so "not pinned" cannot be mistaken for "clean".
+        print("NOT PINNED: no %s in %s. Run kitsync.py init <app> --write in the "
+              "engine checkout." % (PIN, app))
+        return 2
     pin = json.load(open(path, encoding="utf-8"))
     bad = 0
     for rel, record in sorted(pin["files"].items()):
