@@ -1,7 +1,7 @@
 {
   "app": "postpartumrecovery",
   "package": "com.roidnet.postpartumrecovery",
-  "run": "50740769339-1-1797586200000",
+  "run": "50742712187-1-1797586200000",
   "shot_at": "2026-12-18T09:30:00.000Z",
   "canvas": "1170x2532",
   "pixel_ratio": 3.0,
@@ -39,5 +39,5 @@
     "ads": "unconfigured"
   },
   "engine": "0845a82+dirty",
-  "app_commit": "81b7545b00f6cc429eac8d21efe94d675793f23c"
+  "app_commit": "b084301110ad2484a329d5e12c013ce0573d5063"
 }
