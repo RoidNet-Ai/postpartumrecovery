@@ -50,3 +50,19 @@ FEATURE = {
     "promise_en": "Weekly steps, a bleeding and pain log, pelvic floor and mood checks",
     "promise_ar": "خطوات أسبوعية، سجل نزيف وألم، وتمارين قاع الحوض والمزاج",
 }
+
+# Derived crop offsets, one per frame per store per language.
+#
+# The card's top and bottom edges must both land in a blank band of that
+# language's capture: an offset that ends English cleanly can end Arabic
+# inside a row, because the rows are a different height. Each value below
+# was computed from the capture's own ink profile, and a frame with no
+# blank band to land in is refused rather than nudged to the least-bad row.
+OFFSETS = {
+    ("apple", "guide", "ar"): 14,
+    ("apple", "log", "ar"): 15,
+    ("apple", "log", "en"): 14,
+    ("play", "guide", "en"): 5,
+    ("play", "log", "ar"): 62,
+    ("play", "log", "en"): 62,
+}

@@ -64,6 +64,11 @@ def frame(shot_cfg, lang, out, profile="apple"):
     capture, offset, cap_en, cap_ar = shot_cfg
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
+    # A derived offset from set_config.OFFSETS wins: it was computed from where
+    # this language's rows leave a blank band, not nudged until it looked right.
+    key = (profile, capture, "en" if lang == "en" else "ar")
+    if key in getattr(cfg, "OFFSETS", {}):
+        offset = cfg.OFFSETS[key]
     src = capture_path(capture, lang)
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
