@@ -20,6 +20,7 @@ const _genericKeys = {
   'items', 'start_here_f', 'pick_date_f', 'read_more_f', 'open_source_f',
   'example_clear_f', 'share_report_f', 'add_entry_f', 'pick_date', 'steps_word',
   'pro_title', 'pro_body', 'pro_no_ads', 'pro_sheet', 'pro_open', 'pro_active',
+  'pro_active_body', 'pro_ads_note',
   'pro_restore', 'pro_unavailable', 'pro_thanks', 'not_now', 'sheet_title',
   'sheet_tile_body', 'sheet_prepared', 'sheet_medicines', 'sheet_record',
   'sheet_ask', 'sheet_locked_title', 'sheet_locked_body', 'ads_note',
