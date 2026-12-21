@@ -112,47 +112,6 @@ class LogField {
   }
 }
 
-class FoodEntry {
-  const FoodEntry({
-    required this.nameEn,
-    required this.nameAr,
-    required this.group,
-    required this.noteEn,
-    required this.noteAr,
-    this.portionEn = '',
-    this.portionAr = '',
-    this.sourceName = '',
-    this.sourceNameAr = '',
-    this.sourceUrl = '',
-  });
-
-  final String nameEn;
-  final String nameAr;
-
-  /// One of the FODMAP group ids the reintroduction board uses, or 'free'.
-  final String group;
-  final String noteEn;
-  final String noteAr;
-
-  /// The amount a published source gives for this food, empty when that source
-  /// gives none. Never a number this app made up.
-  final String portionEn;
-  final String portionAr;
-
-  /// The source the portion came from, named in both languages: an Arabic page
-  /// that prints the English name cannot be checked by the person reading it.
-  final String sourceName;
-  final String sourceNameAr;
-  final String sourceUrl;
-
-  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
-  String note(String lang) => lang == 'ar' ? noteAr : noteEn;
-  String portion(String lang) => lang == 'ar' ? portionAr : portionEn;
-  String source(String lang) =>
-      lang == 'ar' && sourceNameAr.isNotEmpty ? sourceNameAr : sourceName;
-  bool get hasPortion => portionEn.isNotEmpty || portionAr.isNotEmpty;
-}
-
 class AppSpec {
   const AppSpec({
     required this.id,
@@ -176,9 +135,6 @@ class AppSpec {
     this.signatureTitleEn = '',
     this.signatureTitleAr = '',
     this.reportTitleAr = 'الملخص',
-    this.foods = const [],
-    this.foodTitleEn = '',
-    this.foodTitleAr = '',
     this.hasSound = false,
     this.hasMedicines = false,
     this.proHeadlineEn = '',
@@ -219,9 +175,6 @@ class AppSpec {
   final String signatureTitleAr;
   final String reportTitleEn;
   final String reportTitleAr;
-  final List<FoodEntry> foods;
-  final String foodTitleEn;
-  final String foodTitleAr;
   final bool hasSound;
   final bool hasMedicines;
 
@@ -263,7 +216,6 @@ class AppSpec {
   /// register in every other app's bundle.
   final Map<String, List<String>> strings;
 
-  String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String tagline(String lang) => lang == 'ar' ? taglineAr : taglineEn;

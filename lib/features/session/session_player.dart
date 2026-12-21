@@ -189,7 +189,7 @@ class _SessionPlayerState extends State<SessionPlayer> {
                 const SizedBox(height: 6),
                 Text(
                   _ar
-                      ? 'قف، تنفّس، ولا تجلس في وضع واحد.'
+                      ? 'قفي، تنفّسي، ولا تجلسي في وضع واحد.'
                       : 'Stand up, breathe, do not sit still.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
