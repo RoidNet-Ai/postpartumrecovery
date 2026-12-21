@@ -633,7 +633,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Ask for a specific thing, not for help',
           titleAr: 'اطلبي شيئاً محدداً لا مساعدة',
           bodyEn: 'Help is a word that lets everyone feel useful and nobody act. Bottle the 2am feed, take the toddler to the park at four, cook Tuesday: a specific task gets done.',
-          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطي رضعة الثانية صباحاً أو خذي الطفل إلى الحديقة في الرابعة أو اطبخي الثلاثاء: مهمة محددة تُنجز.',
+          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطي رضعة الساعة الثانية صباحاً أو خذي الطفل إلى الحديقة في الرابعة أو اطبخي الثلاثاء: مهمة محددة تُنجز.',
           source: Source('NHS: support after birth', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/'),
         ),
         Item(
