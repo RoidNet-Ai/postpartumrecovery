@@ -7,7 +7,6 @@ import 'package:postpartumrecovery/core/theme/app_theme.dart';
 import 'package:postpartumrecovery/data/app_spec.dart';
 import 'package:postpartumrecovery/features/about/about_page.dart';
 import 'package:postpartumrecovery/features/clinic/clinic_sheet_page.dart';
-import 'package:postpartumrecovery/features/foods/foods_page.dart';
 import 'package:postpartumrecovery/features/guide/guide_page.dart';
 import 'package:postpartumrecovery/features/home/home_page.dart';
 import 'package:postpartumrecovery/features/log/log_page.dart';
@@ -228,7 +227,6 @@ void main() {
         'report': () => ReportPage(state: state),
         'program': () => ProgramPage(state: state),
         'trends': () => TrendsPage(state: state),
-        'foods': () => FoodsPage(state: state),
         'clinic': () => ClinicSheetPage(state: state),
         'about': () => AboutPage(state: state),
         'settings': () => SettingsPage(state: state),
