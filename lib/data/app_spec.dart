@@ -75,7 +75,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Watch the wound for infection',
-          titleAr: 'راقبي الجرح من الالتهاب',
+          titleAr: 'راقبي الجرح بحثاً عن الالتهاب',
           bodyEn: 'Increasing pain, redness spreading, discharge, or a fever above 38 needs to be seen the same day, not next week.',
           bodyAr: 'ألم متزايد أو احمرار ينتشر أو إفرازات أو حرارة فوق 38 تحتاج مراجعة في اليوم نفسه لا الأسبوع القادم.',
           source: Source('NHS: caesarean section', 'https://www.nhs.uk/conditions/caesarean-section/'),
@@ -84,7 +84,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Perineal stitches: air, water, fibre',
           titleAr: 'غرز العجان: هواء وماء وألياف',
           bodyEn: 'Rinse with warm water after the toilet, pat dry, change pads often, and take the stool softener if it was prescribed. Constipation is worse than the stitches.',
-          bodyAr: 'اغسلي بماء دافئ بعد الحمام وجففي بالتربيت وغيري الفوط كثيراً وخدي مليّن للبراز إن وُصف. الإمساك أسوأ من الغرز.',
+          bodyAr: 'اغسلي بماء دافئ بعد الحمام وجففي بالتربيت وغيري الفوط كثيراً وخذي مليّن للبراز إن وُصف. الإمساك أسوأ من الغرز.',
           source: Source('NHS: stitches after birth', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/your-body/'),
         ),
         Item(
@@ -107,7 +107,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Start with gentle pelvic floor contractions',
           titleAr: 'ابدئي بانقباضات لطيفة لقاع الحوض',
           bodyEn: 'Squeeze as if stopping wind and urine, hold three seconds, release fully. Five, three times a day, in the first week.',
-          bodyAr: 'اضغطي كأنك توقفين الغازات والبول واحفظي ثلاث ثوان ثم أرخي تماماً. خمس مرات ثلاث مرات يومياً في الأسبوع الأول.',
+          bodyAr: 'اضغطي كأنك توقفين الغازات والبول واحبسي ثلاث ثوانٍ ثم أرخي تماماً. خمس مرات، ثلاث مرات في اليوم، في الأسبوع الأول.',
           source: Source('NICE NG123: pelvic floor muscle training', 'https://www.nice.org.uk/guidance/ng123'),
         ),
         Item(
@@ -142,7 +142,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Ask for a physiotherapy referral',
           titleAr: 'اطلبي إحالة لعلاج طبيعي',
           bodyEn: 'In many places you can self-refer. A five-minute assessment at six weeks prevents years of leaking.',
-          bodyAr: 'في أماكن كثيرة يمكنك التحويل الذاتي. تقييم خمس دقائق في الأسبوع السادس يمنع سنوات من التسريب.',
+          bodyAr: 'في أماكن كثيرة يمكنك حجز الموعد بنفسك دون إحالة. تقييم خمس دقائق في الأسبوع السادس يمنع سنوات من التسريب.',
           source: Source('NICE NG123', 'https://www.nice.org.uk/guidance/ng123'),
         ),
       ],
@@ -156,7 +156,7 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'Baby blues peak on day three and fade by day ten',
-          titleAr: 'كآبة النفاس تبلغ ذروتها اليوم الثالث وتخفت قبل العاشر',
+          titleAr: 'كآبة النفاس تبلغ ذروتها في اليوم الثالث وتخفت قبل العاشر',
           bodyEn: 'Tearfulness, irritability and feeling overwhelmed are expected in that window and do not need treatment, only rest and company.',
           bodyAr: 'البكاء والانفعال والشعور بالغرق متوقع في تلك الفترة ولا يحتاج علاجاً بل راحة وصحبة.',
           source: Source('NHS: baby blues', 'https://www.nhs.uk/mental-health/conditions/post-natal-depression/'),
@@ -279,7 +279,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Week seven to twelve: build, do not rush',
-          titleAr: 'الأسبوع السابع إلى الثاني عشر: ابنِ بلا عجلة',
+          titleAr: 'الأسبوع السابع إلى الثاني عشر: البناء بلا عجلة',
           bodyEn: 'Add one thing a week: longer walks, then strength, then running if the pelvic floor allows. Leaking is a stop sign, not a badge.',
           bodyAr: 'أضيفي شيئاً واحداً كل أسبوع: مشي أطول ثم قوة ثم جري إن سمح قاع الحوض. التسريب علامة توقف لا وسام.',
           source: Source('NHS: returning to exercise', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/'),
@@ -354,7 +354,7 @@ const AppSpec spec = AppSpec(
     Section(
       id: 'sleep',
       titleEn: 'Sleep when you can, not when it is tidy',
-      titleAr: 'نامي حين تستطيعين لا حين يرتب كل شيء',
+      titleAr: 'نامي حين تستطيعين لا حين يكون كل شيء مرتباً',
       subtitleEn: '',
       subtitleAr: '',
       items: [
@@ -367,7 +367,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Split the night with a partner where you can',
-          titleAr: 'اقتسما الليل مع الشريك إن أمكن',
+          titleAr: 'اقتسمي الليل مع الشريك إن أمكن',
           bodyEn: 'One person takes until 2am, the other from 2am. Four hours unbroken beats eight hours broken, and it is the only arrangement that reliably works.',
           bodyAr: 'شخص حتى الثانية صباحاً والآخر من الثانية. أربع ساعات متصلة أفضل من ثمانٍ متقطعة، وهو الترتيب الوحيد الذي ينجح بثبات.',
           source: Source('NHS: caring for a newborn', 'https://www.nhs.uk/baby/caring-for-a-newborn/'),
@@ -383,7 +383,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Sleep in the same room, following safer sleep guidance',
           titleAr: 'النوم في الغرفة نفسها وفق إرشادات النوم الآمن',
           bodyEn: 'The safest place for a baby is a separate surface in your room. Keep the room cool and the surface clear, and put the baby back after feeds.',
-          bodyAr: 'أكثر مكان أماناً للطفل سطح منفصل في غرفتك. أبقِ الغرفة باردة والسطح خالياً وأعيدي الطفل بعد الرضاعة.',
+          bodyAr: 'أكثر مكان أماناً للطفل سطح منفصل في غرفتك. أبقي الغرفة باردة والسطح خالياً وأعيدي الطفل بعد الرضاعة.',
           source: Source('NHS: safer sleep for babies', 'https://www.nhs.uk/conditions/baby/caring-for-a-newborn/reducing-the-risk-of-sudden-infant-death-syndrome/'),
         ),
         Item(
@@ -434,7 +434,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Pelvic pain that persists past six weeks is not normal',
           titleAr: 'ألم الحوض المستمر بعد ستة أسابيع ليس طبيعياً',
           bodyEn: 'A dragging feeling, pain with walking or a bulge needs a physiotherapy assessment. It is common, treatable and not something to live with.',
-          bodyAr: 'إحساس بالسحب أو ألم عند المشي أو جحوظ يحتاج تقييم أخصائي. شائع وعلاجه ممكن وليس شيئاً يُعاش به.',
+          bodyAr: 'إحساس بالسحب أو ألم عند المشي أو انتفاخ يحتاج تقييم أخصائي. شائع وعلاجه ممكن وليس شيئاً يُعاش به.',
           source: Source('NICE NG123: pelvic floor dysfunction', 'https://www.nice.org.uk/guidance/ng123'),
         ),
       ],
@@ -442,7 +442,7 @@ const AppSpec spec = AppSpec(
     Section(
       id: 'sex',
       titleEn: 'Sex, contraception and periods again',
-      titleAr: 'العلاقة والحمل مجدداً والدورة',
+      titleAr: 'العلاقة ومنع الحمل والدورة مجدداً',
       subtitleEn: '',
       subtitleAr: '',
       items: [
@@ -552,7 +552,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Formula is a legitimate choice and a legitimate tool',
           titleAr: 'الحليب الصناعي خيار مشروع وأداة مشروعة',
           bodyEn: 'If feeding hurts, if the milk is slow to come, or if you are exhausted, formula is not a failure and combination feeding is common. The baby needs a fed parent more than a particular method.',
-          bodyAr: 'إن كانت الرضاعة تؤلم أو تأخر الحليب أو كنت منهكة، فالصناعي ليس فشلاً والرضاعة المختلطة شائعة. الطفل يحتاج والداً مرتاحاً أكثر من طريقة معينة.',
+          bodyAr: 'إن كانت الرضاعة تؤلم أو تأخر الحليب أو كنت منهكة، فالصناعي ليس فشلاً والرضاعة المختلطة شائعة. الطفل يحتاج أماً تأكل وتشرب أكثر من حاجته إلى طريقة معينة.',
           source: Source('NHS: bottle feeding', 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/bottle-feeding/'),
         ),
         Item(
@@ -596,7 +596,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Ask for the flexible arrangement, in writing',
           titleAr: 'اطلبي الترتيب المرن كتابةً',
           bodyEn: 'A request to change hours or work from home has a legal process and a deadline. Ask early and in writing, because asking after the rota is built gets a no.',
-          bodyAr: 'طلب تغيير الساعات أو العمل من البيت له إجراء قانوني ومهلة. اطلبي مبكراً وكتابةً، لأن الطلب بعد بناء الجدول يقابل بالرفض.',
+          bodyAr: 'طلب تغيير الساعات أو العمل من البيت له إجراء قانوني ومهلة. اطلبي مبكراً وخطياً، لأن الطلب بعد بناء الجدول يقابل بالرفض.',
           source: Source('GOV.UK: flexible working', 'https://www.gov.uk/flexible-working'),
         ),
         Item(
@@ -633,7 +633,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Ask for a specific thing, not for help',
           titleAr: 'اطلبي شيئاً محدداً لا مساعدة',
           bodyEn: 'Help is a word that lets everyone feel useful and nobody act. Bottle the 2am feed, take the toddler to the park at four, cook Tuesday: a specific task gets done.',
-          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطِ رضعة الثانية صباحاً أو خذي الطفل إلى الحديقة في الرابعة أو اطبخ الثلاثاء: مهمة محددة تُنجز.',
+          bodyAr: 'مساعدة كلمة تجعل الجميع يشعر بالفائدة ولا أحد يفعل. أعطي رضعة الساعة الثانية صباحاً أو خذي الطفل إلى الحديقة في الرابعة أو اطبخي الثلاثاء: مهمة محددة تُنجز.',
           source: Source('NHS: support after birth', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/'),
         ),
         Item(
@@ -741,7 +741,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 4: build the base',
-      titleAr: 'الأسبوع الرابع: ابنِ الأساس',
+      titleAr: 'الأسبوع الرابع: بناء الأساس',
       steps: [
         PlanStep('Walk fifteen minutes daily', 'امشي خمس عشرة دقيقة يومياً'),
         PlanStep('Check the abdominal gap', 'افحصي فرجة عضلات البطن'),
@@ -797,7 +797,7 @@ const AppSpec spec = AppSpec(
       titleEn: 'Week 10: return to movement',
       titleAr: 'الأسبوع العاشر: عودة للحركة',
       steps: [
-        PlanStep('Try a gentle run-walk if dry and steady', 'جربي جرياً ومشياً لطيفاً إن لم يكن نزيف وثبت القاع'),
+        PlanStep('Try a gentle run-walk if dry and steady', 'جربي جرياً ومشياً لطيفاً إن توقف النزيف وثبت القاع'),
         PlanStep('Stretch hips and upper back daily', 'مددي الوركين وأعلى الظهر يومياً'),
         PlanStep('Check the bleeding has stopped', 'تأكدي من توقف النزيف'),
       ],
@@ -813,7 +813,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 12: close the programme',
-      titleAr: 'الأسبوع الثاني عشر: أنهِ البرنامج',
+      titleAr: 'الأسبوع الثاني عشر: إنهاء البرنامج',
       steps: [
         PlanStep('Read the twelve-week summary', 'اقرئي ملخص الاثني عشر أسبوعاً'),
         PlanStep('Set a pelvic floor habit you keep', 'حددي عادة لقاع الحوض تستمرين عليها'),

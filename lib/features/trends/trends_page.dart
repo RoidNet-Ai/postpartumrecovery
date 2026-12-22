@@ -167,7 +167,7 @@ class TrendsPage extends StatelessWidget {
           ] else if (days.isNotEmpty)
             Text(
               ar
-                  ? 'لم تكتب ملاحظة في هذه الأيام، فلا شيء يُرتَّب. اكتبي ما تعتقد أنه أثّر في حقل الملاحظة عند التسجيل.'
+                  ? 'لم تكتب ملاحظة في هذه الأيام، فلا شيء يُرتَّب. اكتبي ما تعتقدين أنه أثّر في حقل الملاحظة عند التسجيل.'
                   : 'No note was written on these days, so there is nothing to rank. Write what you think played a part in the note field when you log.',
               style: Theme.of(context).textTheme.bodySmall,
             ),

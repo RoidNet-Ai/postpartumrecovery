@@ -32,7 +32,6 @@ import 'package:postpartumrecovery/core/state/app_state.dart';
 import 'package:postpartumrecovery/core/theme/app_theme.dart';
 import 'package:postpartumrecovery/data/app_spec.dart';
 import 'package:postpartumrecovery/features/clinic/clinic_sheet_page.dart';
-import 'package:postpartumrecovery/features/foods/foods_page.dart';
 import 'package:postpartumrecovery/features/guide/guide_page.dart';
 import 'package:postpartumrecovery/features/log/log_page.dart';
 import 'package:postpartumrecovery/features/report/report_page.dart';
@@ -308,10 +307,6 @@ List<Frame> framesFor(String lang) {
   if (spec.hasMedicines) {
     frames.add(Frame('07_clinic', (state) => ClinicSheetPage(state: state),
         (lang) => t('sheet_prepared', lang)));
-  }
-  if (spec.foods.isNotEmpty) {
-    frames.add(Frame('08_foods', (state) => FoodsPage(state: state),
-        (lang) => spec.foodTitle(lang)));
   }
   return frames;
 }
