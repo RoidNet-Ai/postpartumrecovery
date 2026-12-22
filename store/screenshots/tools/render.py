@@ -239,6 +239,12 @@ def check_captures(root):
             "captures_commit is unset: this set would certify a tree nobody can "
             "name. Re-shoot the captures at head, put that head in "
             "set_config.py's captures_commit, and render again.")
+    # The captures are compared against HEAD, not against captures_commit. The
+    # capture workflow commits the set on top of the head it ran on: the head
+    # names the app code, the commit after it carries the pixels. Comparing
+    # against the stamp therefore refused every freshly shot set, which is the
+    # same dead end the freshness gate had. HEAD still refuses a capture that was
+    # dropped in without a commit, which is the case worth failing.
     capdir = cfg.APP["captures_dir"]
     names = sorted({s[0] for s in cfg.APPLE} | {s[0] for s in cfg.PLAY})
     stale = []
@@ -249,20 +255,20 @@ def check_captures(root):
             if not os.path.exists(path):
                 stale.append("%s is missing" % rel)
                 continue
-            want = subprocess.run(["git", "-C", root, "rev-parse", "%s:%s" % (commit, rel)],
+            want = subprocess.run(["git", "-C", root, "rev-parse", "HEAD:%s" % rel],
                                   capture_output=True, text=True)
             if want.returncode != 0:
-                stale.append("%s is not in %s" % (rel, commit))
+                stale.append("%s is not committed" % rel)
                 continue
             got = subprocess.run(["git", "-C", root, "hash-object", path],
                                  capture_output=True, text=True).stdout.strip()
             if got != want.stdout.strip():
-                stale.append("%s is not the file %s holds" % (rel, commit))
+                stale.append("%s is not the file HEAD holds" % rel)
     if stale:
         raise SystemExit(
-            "the captures do not match captures_commit (%s): %s. Re-shoot them "
-            "and bump captures_commit to the head they were shot at, or the set "
-            "will certify a commit it was not cut from." % (commit, "; ".join(stale)))
+            "the captures are not the committed set (%s): %s. Re-shoot them at "
+            "head and commit the set, or the frames will certify a tree they were "
+            "not cut from." % (commit, "; ".join(stale)))
 
 def main():
     ap = argparse.ArgumentParser()

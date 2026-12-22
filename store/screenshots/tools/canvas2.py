@@ -129,8 +129,13 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
 .phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pr['phone_w']}px;
   top:{phone_top}px;height:{phone_h}px;border-radius:{pr['radius']}px;overflow:hidden;background:{p.paper};
   box-shadow:0 50px 130px rgba(0,0,0,.34)}}
-.scaler{{position:absolute;top:0;left:0;width:396px;transform-origin:top left;transform:scale({phone_scale})}}
-.screen{{width:396px;min-height:{pr['screen_min']}px;position:relative}}
+/* The card's inner surface is as wide as the capture it shows - 396 logical px
+   on a phone, 1032 on the tablet surface. Left at 396 the tablet capture
+   overflowed the scaler, and in RTL an overflowing child spills past the card's
+   start edge, so the Arabic frame showed a sentence cut where the capture held it
+   whole while a blank strip sat on the other side. */
+.scaler{{position:absolute;top:0;left:0;width:{pr.get('screen_w',396)}px;transform-origin:top left;transform:scale({phone_scale})}}
+.screen{{width:{pr.get('screen_w',396)}px;min-height:{pr['screen_min']}px;position:relative}}
 </style></head><body data-card-scale="{phone_scale}" data-card-floor="{pr['floor']}" data-card-cap="{cap}"><div class="canvas">
 <div class="glow" style="width:{int(1200*k)}px;height:{int(1200*k)}px;top:-{int(520*k)}px;inset-inline-end:-{int(380*k)}px"></div>
 <div class="glow" style="width:{int(900*k)}px;height:{int(900*k)}px;top:{int(120*k)}px;inset-inline-start:-{int(420*k)}px;opacity:.55"></div>
