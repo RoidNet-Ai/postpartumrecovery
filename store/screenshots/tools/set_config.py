@@ -116,4 +116,4 @@ OFFSETS = {
 # the crop sliced the app bar in one language and sat in the gap in the other.
 # render.py applies the offset the way this says; checks/shot_units.py in
 # roidnet-workflows fails an app whose declaration and mechanism disagree.
-OFFSET_UNIT = "logical_px"
+OFFSET_UNIT = {"apple": "logical_px", "play": "logical_px", "ipad": "capture_row"}
