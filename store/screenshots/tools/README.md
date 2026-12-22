@@ -1,27 +1,37 @@
-# Store screenshots: this app has no frame renderer
+# Store screenshots: this app's captures and its renderer
 
-Every other app in the fleet keeps a capture (a raw screen PNG) and a renderer
-that puts that capture inside a frame with a headline. This app does not: its
-`test/screenshot_test.dart` draws the whole finished frame in one golden, so
-`test/screenshots/<lang>/0N_<screen>.png` **is** the store image, at 1170x2532,
-and `test/screenshots/manifest.json` records the run it came from.
+This app has both halves, and they are not the same thing.
 
-What used to be here was the fleet's renderer - `render.py`, `canvas2.py`,
-`framelib.py`, `set_config.py` - carried in with the tools and pointing at a
-`store/captures` directory this app never had. A config that describes a pipeline
-the app does not use is worse than no config: it makes the set look like it has a
-provenance rule while the real provenance is the manifest. It is deleted rather
-than repointed, because repointing it would have had it cut frames out of frames.
+`test/screenshot_test.dart` is the capture harness. It draws the app's own pages
+at two surfaces and writes them as goldens: `test/screenshots/<lang>/0N_<screen>.png`
+at 1170x2532 (390x844 dp at 3x, the iPhone 6.1-inch class) and
+`test/screenshots_ipad/<lang>/0N_<screen>.png` at 2064x2752 (1032x1376 dp at 2x,
+the iPad 13-inch slot). Each folder carries a `manifest.json` naming the run its
+frames came from, and `capture_check.py` refuses a folder that is not one run at
+the canvas its manifest declares.
 
-`capture_check.py` stays: the `store screenshots` workflow runs it on the set to
-refuse a run that wrote the wrong number of images.
+The renderer here - `render.py`, `canvas2.py`, `framelib.py`, `set_config.py` -
+composes the store frames from `store/captures`, which holds the raw captures
+(`<screen>.png`, `<screen>_ar.png`, and `<screen>_tablet.png`,
+`<screen>_tablet_ar.png` once the tablet surface is shot). `captures_commit` in
+`set_config.py` names the head those captures were written at, and `render.py`
+refuses to render when the app has moved since that head on any path that can
+move a pixel, or when the captures themselves are uncommitted.
 
-## Regenerating the set
+An earlier version of this file said the app had no renderer. That was true
+between `bce43b9`, which deleted the fleet renderer this app did not use, and
+`9e9375c`, which brought it back pointed at `store/captures` - the directory the
+capture workflow fills. A note that describes the repo two commits ago is worse
+than no note, so it is corrected rather than kept for its own sake.
+
+## Regenerating
 
 ```
 flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
 python3 store/screenshots/tools/capture_check.py test/screenshots
+python3 store/screenshots/tools/capture_check.py test/screenshots_ipad
 ```
 
-or dispatch the `store screenshots` workflow, which does both on a runner and
-uploads the set as an artifact. Nothing here commits and nothing touches a store.
+or dispatch the `store screenshots` workflow, which does all three on a runner
+and uploads both folders as an artifact. The captures are then copied into
+`store/captures` and committed, and `captures_commit` is bumped to that head.

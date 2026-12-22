@@ -3,9 +3,11 @@
 //   STORE_SHOTS=1 flutter test test/screenshot_test.dart --update-goldens
 //
 // Frames land in test/screenshots/<lang>/<nn_name>.png at 1170x2532 - 390x844
-// dp at 3x, the iPhone 6.1-inch class - and a manifest is written beside them
-// recording the one run they came from. The screenshots workflow runs this on
-// every push and uploads the folder as the store-screenshots artifact.
+// dp at 3x, the iPhone 6.1-inch class - and, on a second surface, in
+// test/screenshots_ipad/<lang>/<nn_name>.png at 2064x2752 - 1032x1376 dp at 2x,
+// the iPad 13-inch slot. Each folder carries its own manifest recording the one
+// run its frames came from. The screenshots workflow runs this on every push and
+// uploads both folders as the store-screenshots artifact.
 //
 // Everything here is generic on purpose. It reads the app's own spec, its own
 // state, its own pages and its own theme, so this one file ships to every app
@@ -43,9 +45,33 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The languages a set is shot in. The app declares exactly these two.
 const List<String> kLanguages = ['en', 'ar'];
 
-/// 390x844 dp at 3x: what a phone shows, not what a tablet shows.
-const Size kCanvas = Size(1170, 2532);
-const double kPixelRatio = 3.0;
+/// Two surfaces, because the two stores ask for two shapes. 390x844 dp at 3x is
+/// what a phone shows, not what a tablet shows: the iPad 13-inch slot is
+/// 2064x2752 - 1032x1376 dp at 2x - and a phone capture scaled up into it is a
+/// different composition, not a bigger one.
+class Surface {
+  const Surface({
+    required this.dir,
+    required this.width,
+    required this.height,
+    required this.ratio,
+  });
+
+  /// Where this surface's goldens live, under test/. A second directory rather
+  /// than a suffix in one, so neither set can be read as a hole in the other.
+  final String dir;
+  final double width;
+  final double height;
+  final double ratio;
+
+  Size get physical => Size(width * ratio, height * ratio);
+
+  String get canvas => '${physical.width.toInt()}x${physical.height.toInt()}';
+}
+
+const Surface kPhone = Surface(dir: 'screenshots', width: 390, height: 844, ratio: 3);
+const Surface kTablet = Surface(dir: 'screenshots_ipad', width: 1032, height: 1376, ratio: 2);
+const List<Surface> kSurfaces = [kPhone, kTablet];
 
 /// Every frame is shot at this instant. A frame that renders "today" is red
 /// tomorrow, and re-shooting it buys a day.
@@ -92,9 +118,9 @@ Future<void> loadFonts() async {
 
 // ----------------------------------------------------------------- surface ---
 
-void phoneSurface(WidgetTester tester) {
-  tester.view.physicalSize = kCanvas;
-  tester.view.devicePixelRatio = kPixelRatio;
+void setSurface(WidgetTester tester, Surface surface) {
+  tester.view.physicalSize = surface.physical;
+  tester.view.devicePixelRatio = surface.ratio;
   addTearDown(tester.view.reset);
 }
 
@@ -124,16 +150,17 @@ Widget host(Widget child, String lang) {
   );
 }
 
-Future<void> pumpScreen(WidgetTester tester, Widget child, String lang) async {
-  phoneSurface(tester);
+Future<void> pumpScreen(WidgetTester tester, Widget child, String lang,
+    Surface surface) async {
+  setSurface(tester, surface);
   await tester.pumpWidget(host(child, lang));
   await settle(tester);
 }
 
 /// The whole app, so a frame that includes the app's own shell is captured with
 /// it rather than around it.
-Future<void> pumpApp(WidgetTester tester, AppState state) async {
-  phoneSurface(tester);
+Future<void> pumpApp(WidgetTester tester, AppState state, Surface surface) async {
+  setSurface(tester, surface);
   await tester.pumpWidget(AppRoot(state: state));
   await settle(tester);
 }
@@ -327,15 +354,16 @@ String _generatedFrom() {
 void writeManifest({
   required List<String> framePaths,
   required int days,
+  required Surface surface,
 }) {
-  final dir = Directory('test/screenshots')..createSync(recursive: true);
+  final dir = Directory('test/${surface.dir}')..createSync(recursive: true);
   final manifest = {
     'app': spec.id,
     'package': spec.packageId,
     'run': kRunId,
     'shot_at': kShotAt.toIso8601String(),
-    'canvas': '${kCanvas.width.toInt()}x${kCanvas.height.toInt()}',
-    'pixel_ratio': kPixelRatio,
+    'canvas': surface.canvas,
+    'pixel_ratio': surface.ratio,
     'languages': kLanguages,
     'frames': framePaths,
     'seed': {
@@ -356,8 +384,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('generate the store screenshot set', (tester) async {
-    final written = <String>[];
-
     await withClock(Clock.fixed(kShotAt), () async {
       await loadFonts();
 
@@ -367,46 +393,54 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
 
-      for (final lang in kLanguages) {
-        final state = await seededState(prefs, lang);
+      // Each surface is a set of its own: its own directory, its own manifest,
+      // its own run of every language. A tablet frame is not a phone frame at
+      // another size, so the two are never written into one folder.
+      for (final surface in kSurfaces) {
+        final written = <String>[];
 
-        for (final frame in framesFor(lang)) {
-          if (frame.name == '01_home') {
-            await pumpApp(tester, state);
-          } else {
-            await pumpScreen(tester, frame.builder(state), lang);
-            if (frame.name == '02_log') await fillLogForm(tester, lang);
+        for (final lang in kLanguages) {
+          final state = await seededState(prefs, lang);
+
+          for (final frame in framesFor(lang)) {
+            if (frame.name == '01_home') {
+              await pumpApp(tester, state, surface);
+            } else {
+              await pumpScreen(tester, frame.builder(state), lang, surface);
+              if (frame.name == '02_log') await fillLogForm(tester, lang);
+            }
+            // The screen has to be the screen before the picture is evidence.
+            expect(find.text(frame.anchor(lang)), findsWidgets,
+                reason: '${frame.name} ($lang, ${surface.dir}) does not show '
+                    '"${frame.anchor(lang)}"');
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('${surface.dir}/$lang/${frame.name}.png'),
+            );
+            written.add('$lang/${frame.name}.png');
           }
-          // The screen has to be the screen before the picture is evidence.
-          expect(find.text(frame.anchor(lang)), findsWidgets,
-              reason: '${frame.name} ($lang) does not show "${frame.anchor(lang)}"');
-          await expectLater(
-            find.byType(MaterialApp),
-            matchesGoldenFile('screenshots/$lang/${frame.name}.png'),
-          );
-          written.add('$lang/${frame.name}.png');
         }
+
+        // The set is a function of the seed only if nothing the harness did
+        // changed the store on the way to the frames. This assertion is the test
+        // that bites: a two-run diff does not, because a deterministic tap
+        // sequence produces the same wrong picture twice.
+        final storedEntries = jsonDecode(prefs.getString('entries')!) as List<dynamic>;
+        expect(storedEntries.length, kSeedDays,
+            reason: 'the capture changed the record, so the frames show the taps '
+                'rather than the seed. Run with --dart-define=CAPTURE_MODE=true.');
+        expect(prefs.getStringList('steps')!.length, 3,
+            reason: 'the capture changed the programme steps');
+
+        writeManifest(framePaths: written, days: kSeedDays, surface: surface);
+
+        // Printed so a stale set is caught by reading the log: the numbers a
+        // frame shows have to match the record behind it.
+        // ignore: avoid_print
+        print('SHOTS app=${spec.id} surface=${surface.dir} canvas=${surface.canvas} '
+            'frames=${written.length} languages=${kLanguages.join(',')} '
+            'days=$kSeedDays fields=${spec.logFields.map((f) => f.key).join(',')}');
       }
-
-      // The set is a function of the seed only if nothing the harness did
-      // changed the store on the way to the frames. This assertion is the test
-      // that bites: a two-run diff does not, because a deterministic tap
-      // sequence produces the same wrong picture twice.
-      final storedEntries = jsonDecode(prefs.getString('entries')!) as List<dynamic>;
-      expect(storedEntries.length, kSeedDays,
-          reason: 'the capture changed the record, so the frames show the taps '
-              'rather than the seed. Run with --dart-define=CAPTURE_MODE=true.');
-      expect(prefs.getStringList('steps')!.length, 3,
-          reason: 'the capture changed the programme steps');
-
-      writeManifest(framePaths: written, days: kSeedDays);
-
-      // Printed so a stale set is caught by reading the log: the numbers a
-      // frame shows have to match the record behind it.
-      // ignore: avoid_print
-      print('SHOTS app=${spec.id} frames=${written.length} '
-          'languages=${kLanguages.join(',')} days=$kSeedDays '
-          'fields=${spec.logFields.map((f) => f.key).join(',')}');
     });
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
 }
