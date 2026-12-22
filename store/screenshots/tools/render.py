@@ -10,7 +10,7 @@ Reads captures from the app's captures_dir (store/captures here) and fonts from 
 writes the frames into --out. The repo root is found from this file's path
 (store/screenshots/tools/render.py -> three levels up), or pass --repo.
 """
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -54,32 +54,76 @@ def pal():
     return Pal(p["primary"], p["paper"], p["accent"], ink=p["ink"])
 
 
-def capture_path(name, lang):
-    """Where the store captures live: the app's own captures dir, never test/goldens."""
+def capture_path(name, lang, tablet=False):
+    """Where the store captures live: the app's own captures dir, never test/goldens.
+
+    The tablet surface has its own files, because a tablet capture is a different
+    composition rather than a bigger one: home.png is the phone screen, and
+    home_tablet.png is the same screen laid out at 1032 dp.
+    """
     d = cfg.APP.get("captures_dir") or os.path.join("test", "goldens")
-    return os.path.join(ROOT, d, name + ("_ar" if lang == "ar" else "") + ".png")
+    suffix = "_tablet" if tablet else ""
+    return os.path.join(ROOT, d, name + suffix + ("_ar" if lang == "ar" else "") + ".png")
 
 
 def frame(shot_cfg, lang, out, profile="apple"):
-    capture, offset, cap_en, cap_ar = shot_cfg
+    # A frame is either the phone tuple (capture, offset, cap_en, cap_ar) or a
+    # dict, which is what the tablet list needs: an offset AND a bottom, so the
+    # card can end where the screen's content ends.
+    if isinstance(shot_cfg, dict):
+        capture = shot_cfg["capture"]
+        offset = shot_cfg.get("offset", 0)
+        bottom = shot_cfg.get("bottom", 0)
+        cap_en, cap_ar = shot_cfg["cap_en"], shot_cfg["cap_ar"]
+    else:
+        capture, offset, cap_en, cap_ar = shot_cfg
+        bottom = 0
     if isinstance(offset, (tuple, list)):
         offset = offset[0] if lang == "en" else offset[1]
+    if isinstance(bottom, (tuple, list)):
+        bottom = bottom[0] if lang == "en" else bottom[1]
     # A derived offset from set_config.OFFSETS wins: it was computed from where
     # this language's rows leave a blank band, not nudged until it looked right.
     key = (profile, capture, "en" if lang == "en" else "ar")
     if key in getattr(cfg, "OFFSETS", {}):
         offset = cfg.OFFSETS[key]
-    src = capture_path(capture, lang)
+    tablet = profile == "ipad"
+    src = capture_path(capture, lang, tablet=tablet)
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
-    shift = "margin-top:-%dpx;" % offset if offset else ""
+    pr = canvas2.PROFILES[profile]
+    # Two mechanisms, one per surface, and each offset is in the unit its own
+    # mechanism applies. The phone offset is a logical px shifted in css. The
+    # tablet offset is a row of the tablet capture, cropped with PIL: on that
+    # surface the card is scaled up again, so a css shift lands somewhere the
+    # number did not name.
+    if tablet:
+        if offset or bottom:
+            from PIL import Image
+            cropped = os.path.join(
+                tempfile.gettempdir(),
+                "crop_%s_%s_%d_%s.png" % (capture, lang, offset or 0, bottom or 0))
+            im = Image.open(src)
+            im.crop((0, offset or 0, im.width, bottom or im.height)).save(cropped)
+            src = cropped
+        shift = ""
+    else:
+        shift = "margin-top:-%dpx;" % offset if offset else ""
+    from PIL import Image as _Image
+    _w, _h = _Image.open(src).size
+    # The capture's own logical width: 396 on a phone capture, 1032 on the tablet
+    # one. On the tablet surface the card is exactly as tall as the screen it
+    # shows, so the crop can end on the app's own content instead of running to
+    # the bottom edge with blank paper under the tab bar.
+    _sw = pr.get("screen_w", 396)
+    card_h = int(round(_h * _sw / _w * pr["phone_scale"])) if tablet else None
     inner = ("<div style='%sline-height:0'><img src='file://%s' "
-             "style='display:block;width:396px'></div>" % (shift, src))
+             "style='display:block;width:%dpx'></div>" % (shift, src, _sw))
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     caption = cap_en if lang == "en" else cap_ar
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
-                               motif=cfg.APP["motif"], profile=profile)
-    size = (canvas2.PROFILES[profile]["W"], canvas2.PROFILES[profile]["H"])
+                               motif=cfg.APP["motif"], profile=profile, phone_h=card_h)
+    size = (pr["W"], pr["H"])
     return shot(html, out, size)
 
 
@@ -134,6 +178,48 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
 
 
 
+def check_freshness(root):
+    """A set is only as current as the last commit on the branch.
+
+    captures_commit names the head the captures were shot at. A commit after it
+    that can move a pixel - a lib change, a dependency bump, a new asset, a change
+    to the capture harness - means these frames may certify a tree that no longer
+    exists, and check_captures would not notice: the captures still match the
+    commit they came from, because that commit is in the past. A check against
+    history cannot see the present.
+    """
+    commit = cfg.APP.get("captures_commit")
+    if not commit:
+        return
+    # The captures are named one file at a time, never by directory: this app's
+    # goldens live under test/, so a list that named test/ would count the frames
+    # themselves and the gate would refuse the very workflow it prescribes. The
+    # list names what feeds a frame - the app, its dependencies, its assets and
+    # the harness - and the captures are checked separately, below.
+    paths = ["lib", "pubspec.yaml", "pubspec.lock", "assets", "test/screenshot_test.dart"]
+    r = subprocess.run(["git", "-C", root, "rev-list", "--count", "%s..HEAD" % commit, "--"] + paths,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("captures_commit %s is not a commit in this clone: %s"
+                         % (commit, r.stderr.strip()))
+    behind = int(r.stdout.strip() or "0")
+    if behind:
+        log = subprocess.run(["git", "-C", root, "log", "--oneline", "%s..HEAD" % commit, "--"] + paths,
+                             capture_output=True, text=True).stdout.strip()
+        raise SystemExit(
+            "%d commit(s) after captures_commit (%s) can move a pixel:\n%s\n"
+            "Re-run the store-captures workflow at head and put that head in "
+            "captures_commit. If the captures come back byte-identical the set "
+            "stands, and the bump records that it was checked at that head."
+            % (behind, commit, log))
+    dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--",
+                            cfg.APP["captures_dir"]],
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        raise SystemExit("the captures are not committed, so a frame would be built "
+                         "from a file no commit holds:\n" + dirty)
+
+
 def check_captures(root):
     """The captures must be the ones the config says they are.
 
@@ -183,12 +269,13 @@ def main():
     ap.add_argument("--repo")
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--langs", default="en,ar")
-    ap.add_argument("--profile", default="both", choices=["apple", "play", "both"])
+    ap.add_argument("--profile", default="both", choices=["apple", "play", "ipad", "both"])
     ap.add_argument("--skip-graphics", action="store_true")
     args = ap.parse_args()
     global ROOT
     root = repo_root(args.repo)
     ROOT = root
+    check_freshness(root)
     check_captures(root)
     fonts = os.path.join(root, "assets", "fonts", "almarai")
     if os.path.isdir(fonts):
@@ -204,6 +291,16 @@ def main():
             for i, s in enumerate(cfg.PLAY, start=1):
                 frame(s, lang, os.path.join(args.out, "google-play", lang, "%02d.png" % i),
                       profile="play")
+                made += 1
+        if args.profile == "ipad":
+            # The tablet set is its own list: the phone crops are written per
+            # store and the tablet card is a different height again, so every
+            # window here was measured on the tablet captures themselves.
+            for i, s in enumerate(getattr(cfg, "IPAD_FRAMES", []), start=1):
+                if lang in s.get("hold", ()):
+                    continue
+                frame(s, lang, os.path.join(args.out, "ipad", lang, "%02d.png" % i),
+                      profile="ipad")
                 made += 1
         if not args.skip_graphics and args.profile in ("apple", "play", "both"):
             graphics(lang, os.path.join(args.out, "graphics"))

@@ -22,7 +22,7 @@ APP = {
     "palette": dict(primary="#7A5C9E", paper="#F7F8FA", accent="#5E4579", ink="#191420"),
     "motif": "checklist",
     "captures_dir": "store/captures",
-    "captures_commit": "9e9375c336638fed984e0df5020a472fb43bc7a1",
+    "captures_commit": "6f0a898",
 }
 
 # capture, offset, caption en, caption ar
@@ -36,6 +36,41 @@ APPLE = [
 ]
 
 PLAY = APPLE[:]
+
+# The tablet set, cut from the tablet captures the harness writes on the second
+# surface at 2064x2752. Three frames, and the two missing ones are named rather
+# than left as a hole: on the tablet layout the report and settings screens end
+# at 1024 and 1069 of 2752 rows, so a card cut where their content ends is about
+# 730 px tall against this surface's 1900 px floor, and the only ways to fill the
+# frame are a card of mostly blank paper or a small card in a large empty field.
+# They wait for a tablet layout that fills the height, not for a crop.
+#
+# Every offset is a row of the tablet capture, applied by cropping it with PIL,
+# and every one sits inside a blank band of at least 26 rows (13 logical px at
+# this surface's 2x) measured on that capture in that language.
+IPAD_FRAMES = [
+    dict(
+        capture="home",
+        offset=(120, 115),
+        bottom=(0, 0),
+        cap_en="Twelve weeks, one step at a time",
+        cap_ar="اثنا عشر أسبوعاً، خطوة بخطوة",
+    ),
+    dict(
+        capture="log",
+        offset=(110, 110),
+        bottom=(0, 0),
+        cap_en="Bleeding and pain, logged in seconds",
+        cap_ar="النزيف والألم، مسجلان في ثوانٍ",
+    ),
+    dict(
+        capture="guide",
+        offset=(110, 110),
+        bottom=(0, 0),
+        cap_en="The signs that need a doctor, spelled out",
+        cap_ar="العلامات التي تستدعي الطبيب، موضحة",
+    ),
+]
 
 SEARCH = {
     "capture": "report",

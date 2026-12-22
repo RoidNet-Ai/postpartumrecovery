@@ -28,6 +28,7 @@ _BASE = {
 CANVAS = {
     "apple": (1320, 2868),   # App Store iPhone, large display
     "play": (1350, 2400),    # Play phone, 9:16
+    "ipad": (2064, 2752),    # App Store iPad, 13-inch
 }
 
 
@@ -49,7 +50,18 @@ def _scaled(name):
     return out
 
 
+# The tablet frame is its own composition, not the phone one enlarged: a 3:4 canvas
+# with a 3:4 card in it, and a capture taken at tablet size (1032 logical px at 2x
+# on this app's harness). Scaling the phone layout up would put a phone-shaped card
+# in a tablet slot.
+TABLET = dict(W=2064, H=2752, brand_top=150, brand_size=46, dot=88, icon=48, inset=152,
+              head_top=372, steps=(150, 136, 122, 108), sub=58, sub_small=52, sub_w=1560,
+              sub_gap=70, head_gap=120, phone_inset=232, phone_w=1600,
+              phone_scale=1600/1032.0, screen_w=1032, dot_radius=26, screen_min=1180,
+              floor=1900, radius=44, cap_lo=980, cap_hi=1560)
+
 PROFILES = {name: _scaled(name) for name in _BASE}
+PROFILES["ipad"] = TABLET
 
 
 def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
