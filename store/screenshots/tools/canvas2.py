@@ -106,7 +106,18 @@ def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
     cap = H - phone_top + int(30 * W / 1290)
     # Card height: the build fills this in from a measurement pass. Left as the
     # frame-bottom cap here so the HTML renders sensibly on its own.
-    phone_h = cap if phone_h is None else min(max(int(phone_h), pr["floor"]), cap)
+    # A card that does not fit is refused, not fitted; the message names the profile.
+    if phone_h is None:
+        phone_h = cap
+    else:
+        phone_h = int(phone_h)
+        if phone_h > cap:
+            over = phone_h - cap
+            raise SystemExit(
+                "card height (%s): the crop needs %d px, this canvas has %d - over by "
+                "%d. Narrow %s's phone_w from %d to %d px, or shorten the caption by "
+                "%d px." % (profile, phone_h, cap, over, profile, int(pr["phone_w"]),
+                            int(pr["phone_w"] * cap / float(phone_h)), over))
     k = W / 1290.0
     return f"""<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head>
 <meta charset="utf-8"><style>{fonts_css(rtl)}
@@ -126,7 +137,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
   inset-inline-end:{pr['inset']}px;font-weight:800;line-height:1.09;letter-spacing:-0.01em}}
 .sub{{position:absolute;inset-inline-start:{pr['inset']}px;inset-inline-end:{pr['inset']}px;
   font-weight:400;line-height:1.36}}
-.phone{{position:absolute;inset-inline-start:{pr['phone_inset']}px;width:{pr['phone_w']}px;
+.phone{{position:absolute;left:{(W - pr['phone_w']) / 2:.1f}px;right:auto;width:{pr['phone_w']}px;
   top:{phone_top}px;height:{phone_h}px;border-radius:{pr['radius']}px;overflow:hidden;background:{p.paper};
   box-shadow:0 50px 130px rgba(0,0,0,.34)}}
 /* The card's inner surface is as wide as the capture it shows - 396 logical px
