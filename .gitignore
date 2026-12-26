@@ -49,3 +49,6 @@ app.*.map.json
 
 # internal generator metadata
 meta.json
+
+# Flutter writes the failing comparison here on every red; it is not a baseline.
+test/failures/
