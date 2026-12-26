@@ -49,6 +49,19 @@ const List<String> kLanguages = ['en', 'ar'];
 /// what a phone shows, not what a tablet shows: the iPad 13-inch slot is
 /// 2064x2752 - 1032x1376 dp at 2x - and a phone capture scaled up into it is a
 /// different composition, not a bigger one.
+///
+/// PRODUCT FINDING, 26 December 2026, from the frames rather than the code:
+/// the tablet layout adapts in width - the cards run edge to edge across the
+/// 1032 dp canvas - but not in height. 03_report and 05_settings stop after
+/// about a third of the canvas, so two thirds of each frame is background.
+/// Measured on test/screenshots_ipad/en/03_report.png and
+/// .../en/05_settings.png: the last non-background row sits at 0.37 of the
+/// height. The other eight tablet frames fill 0.9-1.0.
+///
+/// This is not something to fix by padding the picture. Either those two
+/// screens get a layout that uses the height on a tablet (two columns, a
+/// wider record table, the settings list beside the record), or the app is
+/// accepted as phone-shaped there and the frame is chosen accordingly.
 class Surface {
   const Surface({
     required this.dir,
