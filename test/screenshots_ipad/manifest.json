@@ -1,0 +1,37 @@
+{
+  "app": "postpartumrecovery",
+  "package": "com.roidnet.postpartumrecovery",
+  "run": "local-1-1797586200000",
+  "shot_at": "2026-12-18T09:30:00.000Z",
+  "canvas": "2064x2752",
+  "pixel_ratio": 2.0,
+  "languages": [
+    "en",
+    "ar"
+  ],
+  "frames": [
+    "en/01_home.png",
+    "en/02_log.png",
+    "en/03_report.png",
+    "en/04_guide.png",
+    "en/05_settings.png",
+    "ar/01_home.png",
+    "ar/02_log.png",
+    "ar/03_report.png",
+    "ar/04_guide.png",
+    "ar/05_settings.png"
+  ],
+  "seed": {
+    "days": 5,
+    "fields": [
+      "bleeding",
+      "pain",
+      "mood",
+      "sleep",
+      "pelvic"
+    ],
+    "example": false
+  },
+  "engine": "0845a82+dirty",
+  "app_commit": "local"
+}
