@@ -1,3 +1,10 @@
+// STATUS 26 Dec 2026: en and ar 05_settings were RE-CUT, and the reason matters.
+// The committed frame showed "Pro is on / No ads, and the appointment sheet is
+// unlocked" - but this test seeds no entitlement (locale, onboarded,
+// example_cleared, entries, steps, flags and nothing else), so the app is
+// fail-closed and renders the locked row. The frame was asserting a Pro user the
+// harness cannot produce. ar/04_guide was re-cut for a copy fix: "راقبي الجرح من
+// الالتهاب" became "راقبي الجرح بحثًا عن الالتهاب".
 // Store screenshot generator for the health lineage.
 //
 //   STORE_SHOTS=1 flutter test test/screenshot_test.dart --update-goldens
